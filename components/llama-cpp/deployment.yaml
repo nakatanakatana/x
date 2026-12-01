@@ -65,7 +65,7 @@ spec:
             - name: CONTEXT
               value: 32k
             - name: PARALLEL
-              value: "1"
+              value: "2"
             - name: KV
               value: fp8
             - name: VISION
