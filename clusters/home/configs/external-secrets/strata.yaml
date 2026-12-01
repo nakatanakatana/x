@@ -1,17 +1,20 @@
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: llama-cpp-secret
-  namespace: llama-cpp
+  name: strata-secret
+  namespace: strata
 spec:
   refreshInterval: 20h16m
   secretStoreRef:
     kind: ClusterSecretStore
     name: 1password-sdk
   target:
-    name: llama-cpp-secret
+    name: strata-secret
     creationPolicy: Owner
   data:
     - secretKey: HUGGING_FACE_HUB_TOKEN
       remoteRef:
         key: huggingface/token
+    - secretKey: API_KEY
+      remoteRef:
+        key: strata/API_KEY

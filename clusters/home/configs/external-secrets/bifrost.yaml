@@ -21,3 +21,6 @@ spec:
     - secretKey: BIFROST_ADMIN_PASSWORD
       remoteRef:
         key: bifrost/BIFROST_ADMIN_PASSWORD
+    - secretKey: STRATA_API_KEY
+      remoteRef:
+        key: strata/API_KEY

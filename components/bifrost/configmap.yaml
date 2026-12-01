@@ -36,6 +36,28 @@ data:
               "models": ["*"]
             }
           ]
+        },
+        "strata": {
+          "enabled": true,
+          "network_config": {
+            "base_url": "http://strata.proxy.svc.cluster.local:8000/v1",
+            "default_request_timeout_in_seconds": 300
+          },
+          "custom_provider_config": {
+            "base_provider_type": "openai",
+            "allowed_requests": {
+              "chat_completion": true,
+              "chat_completion_stream": true,
+              "list_models": true
+            }
+          },
+          "keys": [
+            {
+              "name": "strata-local",
+              "value": "env.STRATA_API_KEY",
+              "models": ["inkling-2-mini-sq-15"]
+            }
+          ]
         }
       }
     }

@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: llama-cpp
-  namespace: llama-cpp
+  name: strata
+  namespace: strata
   labels:
-    app.kubernetes.io/name: llama-cpp
+    app.kubernetes.io/name: strata
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: llama-cpp
+      app.kubernetes.io/name: strata
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: llama-cpp
+        app.kubernetes.io/name: strata
     spec:
       priorityClassName: system-node-critical
       terminationGracePeriodSeconds: 120
@@ -33,26 +33,6 @@ spec:
         - key: node.kubernetes.io/disk-pressure
           operator: Exists
           effect: NoSchedule
-      initContainers:
-        - name: cleanup-unused-models
-          image: ghcr.io/niko1221/strata:latest-rocm-gfx120x@sha256:091093e311d7fceb39fe93df3a7db3741b2d2cc6999d71a685441280437be18b
-          imagePullPolicy: IfNotPresent
-          command:
-            - /bin/sh
-            - -eu
-            - -c
-            - |
-              rm -rf \
-                /pvc/gemma-4* \
-                /pvc/mmproj-gemma-4* \
-                /pvc/MTP \
-                /pvc/strata/Strata-data/models/IQ2_XS \
-                /pvc/strata/Strata-data/packs/iq2_xs \
-                /pvc/strata/bench-out
-              df -h /pvc
-          volumeMounts:
-            - name: models
-              mountPath: /pvc
       containers:
         - name: strata
           image: ghcr.io/niko1221/strata:latest-rocm-gfx120x@sha256:091093e311d7fceb39fe93df3a7db3741b2d2cc6999d71a685441280437be18b
@@ -80,10 +60,16 @@ spec:
               value: "0"
             - name: GPU_PINNED_MIN_XFER_SIZE
               value: "1048576"
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: strata-secret
+                  key: API_KEY
+                  optional: true
             - name: HUGGING_FACE_HUB_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: llama-cpp-secret
+                  name: strata-secret
                   key: HUGGING_FACE_HUB_TOKEN
                   optional: true
           ports:
@@ -124,13 +110,12 @@ spec:
           volumeMounts:
             - name: models
               mountPath: /data
-              subPath: strata
             - name: dshm
               mountPath: /dev/shm
       volumes:
         - name: models
           persistentVolumeClaim:
-            claimName: llama-cpp-models
+            claimName: strata-models
         - name: dshm
           emptyDir:
             medium: Memory

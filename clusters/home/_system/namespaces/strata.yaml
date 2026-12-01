@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: llama-cpp
+  name: strata
   labels:
-    name: llama-cpp
+    name: strata
     toolkit.fluxcd.io/tenant: app-team

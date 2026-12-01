@@ -1,14 +1,14 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: llama-cpp
+  name: strata
   namespace: flux-system
 spec:
   interval: 10m
   sourceRef:
     kind: GitRepository
     name: flux-system
-  targetNamespace: llama-cpp
-  path: components/llama-cpp
+  targetNamespace: strata
+  path: components/strata
   prune: true
   timeout: 5m
