@@ -1,6 +1,6 @@
 platform: k8s
 nodeSelector:
-  kubernetes.io/hostname: n5
+  amd.feature.node.kubernetes.io/gpu: "true"
 tolerations:
   - key: CriticalAddonsOnly
     operator: Exists
