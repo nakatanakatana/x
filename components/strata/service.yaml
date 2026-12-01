@@ -1,18 +1,18 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: llama-cpp
-  namespace: llama-cpp
+  name: strata
+  namespace: strata
   annotations:
-    tailscale.com/hostname: "llama-cpp"
+    tailscale.com/hostname: "strata"
     tailscale.com/proxy-group: "ingress-proxies"
   labels:
-    app.kubernetes.io/name: llama-cpp
+    app.kubernetes.io/name: strata
 spec:
   type: LoadBalancer
   loadBalancerClass: tailscale
   selector:
-    app.kubernetes.io/name: llama-cpp
+    app.kubernetes.io/name: strata
   ports:
     - name: http
       port: 8000

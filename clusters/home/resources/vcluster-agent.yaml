@@ -29,6 +29,11 @@ spec:
                   tailscale.com/proxy-group: "ingress-proxies"
             exportKubeConfig:
               server: "https://vcluster.agent.svc.cluster.local:443"
+            networking:
+              replicateServices:
+                fromHost:
+                  - from: strata/strata
+                    to: proxy/strata
             policies:
               resourceQuota:
                 quota:
