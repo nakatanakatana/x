@@ -1,0 +1,20 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: node-feature-discovery
+  namespace: node-feature-discovery
+spec:
+  interval: 10m
+  timeout: 5m
+  chart:
+    spec:
+      interval: 10m
+      chart: node-feature-discovery
+      version: '0.20.1'
+      sourceRef:
+        kind: HelmRepository
+        name: node-feature-discovery
+  releaseName: node-feature-discovery
+  valuesFrom:
+    - kind: ConfigMap
+      name: node-feature-discovery

@@ -13,5 +13,6 @@ spec:
     - name: flux-system
     - name: external-secrets
     - name: cert-manager
+    - name: node-feature-discovery
   prune: true
   timeout: 1m

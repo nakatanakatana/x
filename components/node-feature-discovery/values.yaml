@@ -1,0 +1,36 @@
+master:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: network
+                operator: NotIn
+                values:
+                  - slow
+  tolerations:
+    - key: node-role.kubernetes.io/master
+      operator: Exists
+      effect: NoSchedule
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+
+worker:
+  tolerations:
+    - operator: Exists
+      effect: NoSchedule
+
+gc:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: network
+                operator: NotIn
+                values:
+                  - slow
+
+topologyUpdater:
+  enable: false
