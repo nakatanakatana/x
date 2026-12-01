@@ -103,7 +103,7 @@ spec:
               mountPath: /models
       containers:
         - name: llama-server
-          image: ghcr.io/ggml-org/llama.cpp:server-rocm@sha256:2fa1f8230b65fe33b1c1be68bbe9ac1b7c3855f1f4e5d153a2a20d7d1ffc9fa6
+          image: ghcr.io/ggml-org/llama.cpp:server-rocm@sha256:065824e1f5f3f8f259d00f58fcac84c4361cdee1453a6a89d198464e8b2fcc97
           imagePullPolicy: IfNotPresent
           args:
             - --host
