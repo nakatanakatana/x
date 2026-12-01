@@ -4,6 +4,7 @@ namespace: kube-amd-gpu
 resources:
   - repository.yaml
   - release.yaml
+  - configmap.yaml
 configMapGenerator:
   - name: amd-device-metrics-exporter
     files:
