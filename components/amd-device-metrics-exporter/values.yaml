@@ -37,4 +37,4 @@ serviceMonitor:
     - action: keep
       sourceLabels:
         - __name__
-      regex: '^amd_gpu_(gfx_activity|umc_activity|used_vram|total_vram)$'
+      regex: '^amd_gpu_(gfx_activity|umc_activity|used_vram|total_vram|edge_temperature|junction_temperature|memory_temperature|average_package_power)$'
