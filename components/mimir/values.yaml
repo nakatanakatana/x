@@ -40,6 +40,8 @@ rollout_operator:
 mimir:
   structuredConfig:
     multitenancy_enabled: false
+    memberlist:
+      rejoin_interval: 1m
     ingest_storage:
       enabled: true
       kafka:
