@@ -147,3 +147,17 @@ patches:
         lease-duration: "180s"
         renew-deadline: "120s"
         retry-period: "60s"
+
+  # Allow binding multiple PVCs (e.g. source + buildkit-storage) in a single TaskRun
+  - target:
+      kind: ConfigMap
+      name: feature-flags
+      namespace: tekton-pipelines
+    patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: feature-flags
+        namespace: tekton-pipelines
+      data:
+        coschedule: pipelineruns
