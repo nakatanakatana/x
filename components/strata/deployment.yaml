@@ -41,7 +41,7 @@ spec:
             - name: FAMILY
               value: inkling-2-mini
             - name: MODEL
-              value: SQ-15
+              value: SQ-10
             - name: CONTEXT
               value: 32k
             - name: PARALLEL
