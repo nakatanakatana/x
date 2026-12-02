@@ -19,8 +19,6 @@ spec:
     spec:
       priorityClassName: system-node-critical
       terminationGracePeriodSeconds: 120
-      nodeSelector:
-        kubernetes.io/hostname: n5
       tolerations:
         - key: CriticalAddonsOnly
           operator: Exists
