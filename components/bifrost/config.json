@@ -33,7 +33,7 @@
     "strata": {
       "enabled": true,
       "network_config": {
-        "base_url": "http://strata.proxy.svc.cluster.local:8000/v1",
+        "base_url": "http://strata.proxy.svc.cluster.local:8000",
         "allow_private_network": true,
         "default_request_timeout_in_seconds": 300
       },
