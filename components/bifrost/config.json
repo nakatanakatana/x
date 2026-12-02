@@ -1,0 +1,57 @@
+{
+  "$schema": "https://www.getbifrost.ai/schema",
+  "version": 1,
+  "source_of_truth": "config.json",
+  "client": {
+    "enforce_auth_on_inference": false,
+    "header_filter_config": {
+      "allowlist": ["x-opencode-session"]
+    }
+  },
+  "governance": {
+    "auth_config": {
+      "is_enabled": true,
+      "admin_username": "env.BIFROST_ADMIN_USERNAME",
+      "admin_password": "env.BIFROST_ADMIN_PASSWORD",
+      "disable_auth_on_inference": true
+    }
+  },
+  "providers": {
+    "openai": {
+      "enabled": true,
+      "network_config": {
+        "base_url": "https://opencode.ai/inference/go"
+      },
+      "keys": [
+        {
+          "name": "opencode-go",
+          "value": "env.OPENCODE_API_KEY",
+          "models": ["*"]
+        }
+      ]
+    },
+    "strata": {
+      "enabled": true,
+      "network_config": {
+        "base_url": "http://strata.proxy.svc.cluster.local:8000/v1",
+        "allow_private_network": true,
+        "default_request_timeout_in_seconds": 300
+      },
+      "custom_provider_config": {
+        "base_provider_type": "openai",
+        "allowed_requests": {
+          "chat_completion": true,
+          "chat_completion_stream": true,
+          "list_models": true
+        }
+      },
+      "keys": [
+        {
+          "name": "strata-local",
+          "value": "env.STRATA_API_KEY",
+          "models": ["inkling-2-mini-sq-15"]
+        }
+      ]
+    }
+  }
+}
