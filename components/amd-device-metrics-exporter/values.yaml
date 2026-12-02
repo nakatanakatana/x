@@ -24,6 +24,7 @@ image:
   tag: v1.5.4@sha256:435f01bb20470c905f65e5fa09756210030a96fd6c9c17ab1a0c4fb5cda9185c
   pullPolicy: IfNotPresent
 priorityClassName: system-node-critical
+configMap: amd-device-metrics-exporter-config
 service:
   type: ClusterIP
   ClusterIP:
