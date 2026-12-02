@@ -33,7 +33,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: strata
-          image: ghcr.io/niko1221/strata:latest-rocm-gfx120x@sha256:091093e311d7fceb39fe93df3a7db3741b2d2cc6999d71a685441280437be18b
+          image: ghcr.io/niko1221/strata:latest-rocm-gfx120x@sha256:61f1d26577dde1bc3a3ea8757b6340ea19e4e47ac48c35fed3785a5d72dd8bb9
           imagePullPolicy: IfNotPresent
           env:
             - name: FAMILY
