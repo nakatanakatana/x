@@ -560,7 +560,7 @@
                       "spec": {
                         "disableTextWrap": false,
                         "editorMode": "code",
-                        "expr": "max by(instance, device) (node_filesystem_size_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"})",
+                        "expr": "max by(instance) (node_filesystem_size_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"})",
                         "fullMetaSearch": false,
                         "includeNullMetadata": true,
                         "legendFormat": "{{instance}}",
@@ -645,7 +645,7 @@
                       "spec": {
                         "disableTextWrap": false,
                         "editorMode": "code",
-                        "expr": "max by(instance, device) ((node_filesystem_size_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"} - node_filesystem_avail_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"}) / node_filesystem_size_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"})",
+                        "expr": "max by(instance) ((node_filesystem_size_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"} - node_filesystem_avail_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"}) / node_filesystem_size_bytes{cluster=~\"${cluster:raw}\", instance=~\"${instance:raw}\", device=~\"/dev/.*\", mountpoint=\"/\"})",
                         "fullMetaSearch": false,
                         "includeNullMetadata": true,
                         "legendFormat": "{{instance}}",
