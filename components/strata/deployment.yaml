@@ -41,7 +41,7 @@ spec:
             - name: MODEL
               value: SQ-10
             - name: CONTEXT
-              value: 32k
+              value: 128k
             - name: PARALLEL
               value: "2"
             - name: KV
@@ -58,6 +58,8 @@ spec:
               value: "0"
             - name: GPU_PINNED_MIN_XFER_SIZE
               value: "1048576"
+            - name: STRATA_INK_DFLASH2_CODEBOOK
+              value: gpu
             - name: API_KEY
               valueFrom:
                 secretKeyRef:
@@ -76,8 +78,8 @@ spec:
           resources:
             limits:
               amd.com/gpu: "1"
-              memory: 32Gi
-              cpu: "8"
+              memory: 96Gi
+              cpu: "16"
             requests:
               amd.com/gpu: "1"
               memory: 16Gi
