@@ -95,12 +95,43 @@ clusterMetrics:
       useDefaultAllowList: false
       includeMetrics:
         - gotk_resource_info
+        - kube_customresource_info
         - kube_cronjob_spec_suspend
         - kube_cronjob_status_last_schedule_time
         - kube_cronjob_status_last_successful_time
         - kube_job_status_failed
         - kube_job_status_succeeded
         - kube_job_status_start_time
+        - kube_pod_info
+        - kube_pod_status_phase
+        - kube_pod_status_ready
+        - kube_pod_container_status_waiting_reason
+        - kube_pod_container_status_terminated_reason
+        - kube_pod_container_status_restarts_total
+        - kube_pod_container_resource_requests
+        - kube_pod_container_resource_limits
+        - kube_deployment_spec_replicas
+        - kube_deployment_status_replicas_available
+        - kube_deployment_status_replicas_ready
+        - kube_deployment_status_replicas_unavailable
+        - kube_deployment_status_replicas_updated
+        - kube_statefulset_replicas
+        - kube_statefulset_status_replicas_ready
+        - kube_statefulset_status_replicas_current
+        - kube_daemonset_status_desired_number_scheduled
+        - kube_daemonset_status_number_ready
+        - kube_daemonset_status_number_unavailable
+        - kube_node_status_allocatable
+        - kube_node_status_capacity
+        - kube_node_status_condition
+        - kube_persistentvolumeclaim_info
+        - kube_persistentvolumeclaim_status_phase
+        - kube_persistentvolumeclaim_resource_requests_storage_bytes
+        - kube_horizontalpodautoscaler_spec_min_replicas
+        - kube_horizontalpodautoscaler_spec_max_replicas
+        - kube_horizontalpodautoscaler_status_current_replicas
+        - kube_horizontalpodautoscaler_status_desired_replicas
+        - kube_horizontalpodautoscaler_status_condition
   cadvisor:
     enabled: true
     metricsTuning:
@@ -451,6 +482,396 @@ telemetryServices:
                     webhook_path:
                       - status
                       - webhookPath
+            - groupVersionKind:
+                group: external-secrets.io
+                version: v1
+                kind: ExternalSecret
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of an ExternalSecret resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Ready]'
+                      - status
+            - groupVersionKind:
+                group: external-secrets.io
+                version: v1
+                kind: ClusterSecretStore
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a ClusterSecretStore resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Ready]'
+                      - status
+            - groupVersionKind:
+                group: cert-manager.io
+                version: v1
+                kind: Certificate
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a cert-manager Certificate resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Ready]'
+                      - status
+            - groupVersionKind:
+                group: cert-manager.io
+                version: v1
+                kind: Issuer
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a cert-manager Issuer resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Ready]'
+                      - status
+            - groupVersionKind:
+                group: cert-manager.io
+                version: v1
+                kind: ClusterIssuer
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a cert-manager ClusterIssuer resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Ready]'
+                      - status
+            - groupVersionKind:
+                group: gateway.networking.k8s.io
+                version: v1
+                kind: Gateway
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a Gateway resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Programmed]'
+                      - status
+            - groupVersionKind:
+                group: gateway.networking.k8s.io
+                version: v1
+                kind: HTTPRoute
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of an HTTPRoute resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    ready:
+                      - status
+                      - parents
+                      - '0'
+                      - conditions
+                      - '[type=Accepted]'
+                      - status
+            - groupVersionKind:
+                group: objectbucket.io
+                version: v1alpha1
+                kind: ObjectBucketClaim
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of an ObjectBucketClaim resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    phase:
+                      - status
+                      - phase
+            - groupVersionKind:
+                group: litestream.mytools.nakatanakatana.app
+                version: v1alpha1
+                kind: Litestream
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a Litestream resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Ready]'
+                      - status
+            - groupVersionKind:
+                group: litestream.mytools.nakatanakatana.app
+                version: v1alpha1
+                kind: LitestreamReplica
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a LitestreamReplica resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=Ready]'
+                      - status
+            - groupVersionKind:
+                group: tailscale.com
+                version: v1alpha1
+                kind: ProxyGroup
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a Tailscale ProxyGroup resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=ProxyGroupReady]'
+                      - status
+            - groupVersionKind:
+                group: tailscale.com
+                version: v1alpha1
+                kind: ProxyClass
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a Tailscale ProxyClass resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    ready:
+                      - status
+                      - conditions
+                      - '[type=ProxyClassReady]'
+                      - status
+            - groupVersionKind:
+                group: extensions.agents.x-k8s.io
+                version: v1beta1
+                kind: SandboxWarmPool
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a SandboxWarmPool resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    desired_replicas:
+                      - spec
+                      - replicas
+                    ready_replicas:
+                      - status
+                      - readyReplicas
+            - groupVersionKind:
+                group: extensions.agents.x-k8s.io
+                version: v1beta1
+                kind: SandboxTemplate
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a SandboxTemplate resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+            - groupVersionKind:
+                group: ceph.rook.io
+                version: v1
+                kind: CephCluster
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a CephCluster resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    phase:
+                      - status
+                      - phase
+                    health:
+                      - status
+                      - ceph
+                      - health
+            - groupVersionKind:
+                group: ceph.rook.io
+                version: v1
+                kind: CephBlockPool
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a CephBlockPool resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    phase:
+                      - status
+                      - phase
+            - groupVersionKind:
+                group: ceph.rook.io
+                version: v1
+                kind: CephObjectStore
+              metricNamePrefix: kube_customresource
+              metrics:
+                - name: info
+                  help: The current state of a CephObjectStore resource.
+                  each:
+                    type: Info
+                    info:
+                      labelsFromPath:
+                        name:
+                          - metadata
+                          - name
+                  labelsFromPath:
+                    exported_namespace:
+                      - metadata
+                      - namespace
+                    phase:
+                      - status
+                      - phase
     rbac:
       extraRules:
         - apiGroups:
@@ -470,6 +891,71 @@ telemetryServices:
             - alerts
             - providers
             - receivers
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - external-secrets.io
+          resources:
+            - externalsecrets
+            - clustersecretstores
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - cert-manager.io
+          resources:
+            - certificates
+            - issuers
+            - clusterissuers
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - gateway.networking.k8s.io
+          resources:
+            - gateways
+            - httproutes
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - objectbucket.io
+          resources:
+            - objectbucketclaims
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - litestream.mytools.nakatanakatana.app
+          resources:
+            - litestreams
+            - litestreamreplicas
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - tailscale.com
+          resources:
+            - proxygroups
+            - proxyclasses
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - extensions.agents.x-k8s.io
+          resources:
+            - sandboxwarmpools
+            - sandboxtemplates
+          verbs:
+            - list
+            - watch
+        - apiGroups:
+            - ceph.rook.io
+          resources:
+            - cephclusters
+            - cephblockpools
+            - cephobjectstores
           verbs:
             - list
             - watch
