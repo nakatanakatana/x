@@ -91,11 +91,9 @@ sidecar:
     enabled: true
     label: grafana_dashboard
     labelValue: "1"
-    folderAnnotation: grafana_folder
     searchNamespace: monitoring
     provider:
       allowUiUpdates: false
-      foldersFromFilesStructure: true
     resources:
       requests:
         cpu: 50m

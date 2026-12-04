@@ -9,62 +9,82 @@ configMapGenerator:
   - name: grafana-values
     files:
       - values.yaml=values.yaml
-  - name: grafana-dashboards-flux
+  - name: grafana-dashboard-ceph-cluster
     files:
-      - dashboards/flux/flux-cluster-stats.json
-      - dashboards/flux/flux-control-plane.json
-      - dashboards/flux/flux-logs.json
+      - dashboards/ceph-cluster.json
     options:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
-      annotations:
-        grafana_folder: "Flux"
-  - name: grafana-dashboards-general
+  - name: grafana-dashboard-ceph-osd-single
     files:
-      - dashboards/general/clusters.json
-      - dashboards/general/node-hardware.json
+      - dashboards/ceph-osd-single.json
     options:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
-  - name: grafana-dashboards-ceph
+  - name: grafana-dashboard-ceph-pools
     files:
-      - dashboards/ceph/ceph-cluster.json
-      - dashboards/ceph/ceph-osd-single.json
-      - dashboards/ceph/ceph-pools.json
+      - dashboards/ceph-pools.json
     options:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
-      annotations:
-        grafana_folder: "Ceph"
-  - name: grafana-dashboards-tekton
+  - name: grafana-dashboard-clusters
     files:
-      - dashboards/tekton/tekton-pipelines.json
+      - dashboards/clusters.json
     options:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
-      annotations:
-        grafana_folder: "Tekton"
-  - name: grafana-dashboards-observability
+  - name: grafana-dashboard-flux-cluster-stats
     files:
-      - dashboards/observability/traces-overview.json
+      - dashboards/flux-cluster-stats.json
     options:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
-      annotations:
-        grafana_folder: "Observability"
-  - name: grafana-dashboards-strata
+  - name: grafana-dashboard-flux-control-plane
     files:
-      - dashboards/strata/strata-llm.json
+      - dashboards/flux-control-plane.json
     options:
       disableNameSuffixHash: true
       labels:
         grafana_dashboard: "1"
-      annotations:
-        grafana_folder: "Strata"
+  - name: grafana-dashboard-flux-logs
+    files:
+      - dashboards/flux-logs.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: grafana-dashboard-node-hardware
+    files:
+      - dashboards/node-hardware.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: grafana-dashboard-strata-llm
+    files:
+      - dashboards/strata-llm.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: grafana-dashboard-tekton-pipelines
+    files:
+      - dashboards/tekton-pipelines.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+  - name: grafana-dashboard-traces-overview
+    files:
+      - dashboards/traces-overview.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
 configurations:
   - kustomizeconfig.yaml
