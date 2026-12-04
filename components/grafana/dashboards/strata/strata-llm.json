@@ -1,0 +1,995 @@
+{
+  "apiVersion": "dashboard.grafana.app/v2",
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "strata-llm"
+  },
+  "spec": {
+    "title": "Strata LLM & AMD GPU / PCIe",
+    "description": "Strata inference metrics (throughput, KV cache, DFlash 2 acceptance, latency) alongside AMD GPU utilization, VRAM, power, and PCIe metrics",
+    "tags": ["strata", "llm", "gpu", "amd", "pcie"],
+    "timeSettings": {
+      "from": "now-1h",
+      "to": "now",
+      "timezone": "browser",
+      "autoRefresh": "15s"
+    },
+    "links": [],
+    "variables": [],
+    "elements": {
+      "p1": {
+        "kind": "Panel",
+        "spec": {
+          "id": 1,
+          "title": "Decode Speed (tok/s)",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "red" },
+                      { "value": 20, "color": "yellow" },
+                      { "value": 30, "color": "green" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "area",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "(strata:live_tok_s > 0) or strata:last_decode_tok_s",
+                        "legendFormat": "{{model_name}}",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p2": {
+        "kind": "Panel",
+        "spec": {
+          "id": 2,
+          "title": "KV Cache Usage",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "green" },
+                      { "value": 75, "color": "yellow" },
+                      { "value": 90, "color": "red" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "area",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "vllm:kv_cache_usage_perc * 100",
+                        "legendFormat": "{{model_name}}",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "GPU VRAM Used",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "decimals": 2,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "green" },
+                      { "value": 13958643712, "color": "yellow" },
+                      { "value": 15569256448, "color": "red" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "area",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "strata:gpu_mem_used_bytes or (amd_gpu_used_vram * 1048576)",
+                        "legendFormat": "VRAM Used",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "Prefix Cache Hit Ratio (5m)",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "min": 0,
+                  "max": 100,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "orange" },
+                      { "value": 40, "color": "yellow" },
+                      { "value": 70, "color": "green" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "area",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "100 * sum(increase(vllm:prefix_cache_hits_total[5m])) / clamp_min(sum(increase(vllm:prefix_cache_queries_total[5m])), 1)",
+                        "legendFormat": "Hit %",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Inference Speed (Prefill & Decode tok/s)",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 1,
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "strata:live_tok_s",
+                        "legendFormat": "live decode tok/s",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "B",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "strata:last_decode_tok_s",
+                        "legendFormat": "last decode tok/s",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "C",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "strata:live_prefill_tok_s_mean",
+                        "legendFormat": "live prefill tok/s",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "DFlash 2 Acceptance Rate (%) & Token Rate",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 1,
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "DFlash 2 acceptance %" },
+                    "properties": [
+                      { "id": "unit", "value": "percent" },
+                      { "id": "custom.axisPlacement", "value": "right" }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "100 * sum(rate(vllm:spec_decode_num_accepted_tokens_total[5m])) / clamp_min(sum(rate(vllm:spec_decode_num_draft_tokens_total[5m])), 0.001)",
+                        "legendFormat": "DFlash 2 acceptance %",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "B",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum(rate(vllm:generation_tokens_total[5m]))",
+                        "legendFormat": "generated tok/s (5m avg)",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "C",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum(rate(vllm:prompt_tokens_total[5m]))",
+                        "legendFormat": "prompt tok/s (5m avg)",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "KV Cache Usage (%) & Active Requests",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 1,
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "KV cache %" },
+                    "properties": [
+                      { "id": "unit", "value": "percent" },
+                      { "id": "custom.axisPlacement", "value": "right" }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "vllm:kv_cache_usage_perc * 100",
+                        "legendFormat": "KV cache %",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "B",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "vllm:num_requests_running",
+                        "legendFormat": "running requests",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "C",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "vllm:num_requests_waiting",
+                        "legendFormat": "waiting requests",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p8": {
+        "kind": "Panel",
+        "spec": {
+          "id": 8,
+          "title": "Request Latency p50 / p95 (TTFT & E2E)",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "s",
+                  "decimals": 2,
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "histogram_quantile(0.50, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[15m])))",
+                        "legendFormat": "TTFT p50",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "B",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "histogram_quantile(0.95, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[15m])))",
+                        "legendFormat": "TTFT p95",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "C",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "histogram_quantile(0.50, sum by (le) (rate(vllm:e2e_request_latency_seconds_bucket[15m])))",
+                        "legendFormat": "E2E p50",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "D",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "histogram_quantile(0.95, sum by (le) (rate(vllm:e2e_request_latency_seconds_bucket[15m])))",
+                        "legendFormat": "E2E p95",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "AMD GPU Activity, Power & Temperature",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "Package Power (W)" },
+                    "properties": [
+                      { "id": "unit", "value": "watt" },
+                      { "id": "custom.axisPlacement", "value": "right" }
+                    ]
+                  },
+                  {
+                    "matcher": { "id": "byRegexp", "options": ".*Temp.*" },
+                    "properties": [
+                      { "id": "unit", "value": "celsius" }
+                    ]
+                  }
+                ]
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_gpu_gfx_activity",
+                        "legendFormat": "GFX Activity %",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "B",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_gpu_umc_activity",
+                        "legendFormat": "UMC (VRAM) Activity %",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "C",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_gpu_average_package_power",
+                        "legendFormat": "Package Power (W)",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "D",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_gpu_edge_temperature",
+                        "legendFormat": "Edge Temp (C)",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "E",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_gpu_junction_temperature",
+                        "legendFormat": "Junction Temp (C)",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p10": {
+        "kind": "Panel",
+        "spec": {
+          "id": 10,
+          "title": "AMD GPU PCIe Bandwidth, Link Speed & Error Counters",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "decimals": 2,
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_pcie_bandwidth",
+                        "legendFormat": "PCIe Bandwidth (Mb/s)",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "B",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_pcie_bidirectional_bandwidth",
+                        "legendFormat": "PCIe Bidir Bandwidth (GB/s)",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "C",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_pcie_speed",
+                        "legendFormat": "PCIe Link Speed (GT/s)",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "D",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "amd_pcie_max_speed",
+                        "legendFormat": "PCIe Max Speed (GT/s)",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "E",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "rate(amd_pcie_replay_count[5m])",
+                        "legendFormat": "PCIe Replay/s",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "F",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "rate(amd_pcie_nack_sent_count[5m])",
+                        "legendFormat": "PCIe NACK Sent/s",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "G",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "rate(amd_pcie_nack_received_count[5m])",
+                        "legendFormat": "PCIe NACK Recv/s",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "kind": "GridLayout",
+      "spec": {
+        "items": [
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p1" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 6, "y": 0, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p2" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 0, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p3" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 18, "y": 0, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p4" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 4, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p5" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 4, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p6" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 12, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p7" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 12, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p8" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 20, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p9" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 20, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p10" } } }
+        ]
+      }
+    }
+  }
+}

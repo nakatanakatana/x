@@ -21,7 +21,14 @@ data:
           "GPU_GFX_ACTIVITY",
           "GPU_UMC_ACTIVITY",
           "GPU_TOTAL_VRAM",
-          "GPU_USED_VRAM"
+          "GPU_USED_VRAM",
+          "PCIE_SPEED",
+          "PCIE_MAX_SPEED",
+          "PCIE_BANDWIDTH",
+          "PCIE_BIDIRECTIONAL_BANDWIDTH",
+          "PCIE_REPLAY_COUNT",
+          "PCIE_NACK_SENT_COUNT",
+          "PCIE_NACK_RECEIVED_COUNT"
         ],
         "Labels": [
           "GPU_UUID",

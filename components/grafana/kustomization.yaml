@@ -57,5 +57,14 @@ configMapGenerator:
         grafana_dashboard: "1"
       annotations:
         grafana_folder: "Observability"
+  - name: grafana-dashboards-strata
+    files:
+      - dashboards/strata/strata-llm.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Strata"
 configurations:
   - kustomizeconfig.yaml

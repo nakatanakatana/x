@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: strata
+  namespace: strata
+  labels:
+    app.kubernetes.io/name: strata
+spec:
+  namespaceSelector:
+    matchNames:
+      - strata
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: strata
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      params:
+        format:
+          - prometheus
+      authorization:
+        type: Bearer
+        credentials:
+          name: strata-secret
+          key: API_KEY
