@@ -639,6 +639,15 @@ telemetryServices:
                     exported_namespace:
                       - metadata
                       - namespace
+                    parent_gateway:
+                      - spec
+                      - parentRefs
+                      - '0'
+                      - name
+                    hostname:
+                      - spec
+                      - hostnames
+                      - '0'
                     ready:
                       - status
                       - parents
@@ -711,11 +720,15 @@ telemetryServices:
                     exported_namespace:
                       - metadata
                       - namespace
-                    ready:
-                      - status
-                      - conditions
-                      - '[type=Ready]'
-                      - status
+                    replica_type:
+                      - spec
+                      - replica
+                      - type
+                    bucket:
+                      - spec
+                      - replica
+                      - s3
+                      - bucket
             - groupVersionKind:
                 group: tailscale.com
                 version: v1alpha1

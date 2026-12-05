@@ -4816,7 +4816,11 @@
                         "phase": "Phase",
                         "health": "Health",
                         "ready_replicas": "Ready Replicas",
-                        "desired_replicas": "Desired Replicas"
+                        "desired_replicas": "Desired Replicas",
+                        "parent_gateway": "Gateway",
+                        "hostname": "Hostname",
+                        "replica_type": "Replica Type",
+                        "bucket": "Bucket"
                       }
                     }
                   }
