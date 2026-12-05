@@ -4699,7 +4699,7 @@
                       "spec": {
                         "disableTextWrap": false,
                         "editorMode": "code",
-                        "expr": "count by (customresource_kind) (kube_customresource_info{cluster=~\"${cluster:raw}\"})",
+                        "expr": "sort_desc(count by (customresource_kind) (kube_customresource_info{cluster=~\"${cluster:raw}\"}))",
                         "fullMetaSearch": false,
                         "includeNullMetadata": true,
                         "instant": true,
@@ -4719,26 +4719,28 @@
           },
           "vizConfig": {
             "kind": "VizConfig",
-            "group": "stat",
+            "group": "bargauge",
             "version": "12.4.0-20801955161",
             "spec": {
               "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
+                "displayMode": "basic",
+                "maxVizHeight": 300,
+                "minVizHeight": 16,
+                "minVizWidth": 8,
+                "namePlacement": "left",
+                "orientation": "horizontal",
                 "reduceOptions": {
                   "calcs": ["lastNotNull"],
                   "fields": "",
                   "values": false
                 },
-                "showPercentChange": false,
-                "textMode": "auto",
-                "wideLayout": true
+                "showUnfilled": true,
+                "sizing": "auto",
+                "valueMode": "color"
               },
               "fieldConfig": {
                 "defaults": {
+                  "min": 0,
                   "color": { "mode": "thresholds" },
                   "thresholds": {
                     "mode": "absolute",
@@ -4755,7 +4757,7 @@
         "kind": "Panel",
         "spec": {
           "id": 49,
-          "title": "Custom Resources",
+          "title": "Custom Resources (Ready Status)",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4771,7 +4773,7 @@
                       "spec": {
                         "disableTextWrap": false,
                         "editorMode": "code",
-                        "expr": "kube_customresource_info{cluster=~\"${cluster:raw}\"}",
+                        "expr": "kube_customresource_info{cluster=~\"${cluster:raw}\", customresource_kind=~\"ExternalSecret|ClusterSecretStore|Certificate|Issuer|ClusterIssuer|Gateway|Litestream|ProxyGroup|ProxyClass\"}",
                         "format": "table",
                         "fullMetaSearch": false,
                         "includeNullMetadata": true,
@@ -4812,15 +4814,7 @@
                         "customresource_kind": "Kind",
                         "exported_namespace": "Namespace",
                         "name": "Name",
-                        "ready": "Ready",
-                        "phase": "Phase",
-                        "health": "Health",
-                        "ready_replicas": "Ready Replicas",
-                        "desired_replicas": "Desired Replicas",
-                        "parent_gateway": "Gateway",
-                        "hostname": "Hostname",
-                        "replica_type": "Replica Type",
-                        "bucket": "Bucket"
+                        "ready": "Ready"
                       }
                     }
                   }
@@ -5005,6 +4999,572 @@
                     ]
                   }
                 ]
+              }
+            }
+          }
+        }
+      },
+      "panel-51": {
+        "kind": "Panel",
+        "spec": {
+          "id": 51,
+          "title": "HTTPRoutes",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "disableTextWrap": false,
+                        "editorMode": "code",
+                        "expr": "kube_customresource_info{cluster=~\"${cluster:raw}\", customresource_kind=\"HTTPRoute\"}",
+                        "format": "table",
+                        "fullMetaSearch": false,
+                        "includeNullMetadata": true,
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false,
+                        "useBackend": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "Value": true,
+                        "__name__": true,
+                        "cluster": true,
+                        "container": true,
+                        "customresource_group": true,
+                        "customresource_kind": true,
+                        "customresource_version": true,
+                        "endpoint": true,
+                        "instance": true,
+                        "job": true,
+                        "namespace": true,
+                        "pod": true,
+                        "service": true
+                      },
+                      "indexByName": {},
+                      "renameByName": {
+                        "exported_namespace": "Namespace",
+                        "name": "Name",
+                        "parent_gateway": "Gateway",
+                        "hostname": "Hostname"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.4.0-20801955161",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+                "showHeader": true,
+                "sortBy": [{ "displayName": "Gateway", "desc": false }]
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": { "mode": "thresholds" },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{ "value": null, "color": "transparent" }]
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": { "type": "auto" },
+                    "filterable": true,
+                    "inspect": false
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-52": {
+        "kind": "Panel",
+        "spec": {
+          "id": 52,
+          "title": "Litestream Replicas",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "disableTextWrap": false,
+                        "editorMode": "code",
+                        "expr": "kube_customresource_info{cluster=~\"${cluster:raw}\", customresource_kind=\"LitestreamReplica\"}",
+                        "format": "table",
+                        "fullMetaSearch": false,
+                        "includeNullMetadata": true,
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false,
+                        "useBackend": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "Value": true,
+                        "__name__": true,
+                        "cluster": true,
+                        "container": true,
+                        "customresource_group": true,
+                        "customresource_kind": true,
+                        "customresource_version": true,
+                        "endpoint": true,
+                        "instance": true,
+                        "job": true,
+                        "namespace": true,
+                        "pod": true,
+                        "service": true
+                      },
+                      "indexByName": {},
+                      "renameByName": {
+                        "exported_namespace": "Namespace",
+                        "name": "Name",
+                        "replica_type": "Replica Type",
+                        "bucket": "Bucket"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.4.0-20801955161",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+                "showHeader": true,
+                "sortBy": [{ "displayName": "Name", "desc": false }]
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": { "mode": "thresholds" },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{ "value": null, "color": "transparent" }]
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": { "type": "auto" },
+                    "filterable": true,
+                    "inspect": false
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-53": {
+        "kind": "Panel",
+        "spec": {
+          "id": 53,
+          "title": "ObjectBucketClaims",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "disableTextWrap": false,
+                        "editorMode": "code",
+                        "expr": "kube_customresource_info{cluster=~\"${cluster:raw}\", customresource_kind=\"ObjectBucketClaim\"}",
+                        "format": "table",
+                        "fullMetaSearch": false,
+                        "includeNullMetadata": true,
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false,
+                        "useBackend": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "Value": true,
+                        "__name__": true,
+                        "cluster": true,
+                        "container": true,
+                        "customresource_group": true,
+                        "customresource_kind": true,
+                        "customresource_version": true,
+                        "endpoint": true,
+                        "instance": true,
+                        "job": true,
+                        "namespace": true,
+                        "pod": true,
+                        "service": true
+                      },
+                      "indexByName": {},
+                      "renameByName": {
+                        "exported_namespace": "Namespace",
+                        "name": "Name",
+                        "phase": "Phase"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.4.0-20801955161",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+                "showHeader": true,
+                "sortBy": [{ "displayName": "Name", "desc": false }]
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": { "mode": "thresholds" },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{ "value": null, "color": "transparent" }]
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": { "type": "auto" },
+                    "filterable": true,
+                    "inspect": false
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "Phase" },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "Bound": { "text": "Bound", "color": "green", "index": 0 },
+                              "Pending": { "text": "Pending", "color": "yellow", "index": 1 },
+                              "Released": { "text": "Released", "color": "orange", "index": 2 }
+                            }
+                          }
+                        ]
+                      },
+                      { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-54": {
+        "kind": "Panel",
+        "spec": {
+          "id": 54,
+          "title": "Rook Ceph Resources",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "disableTextWrap": false,
+                        "editorMode": "code",
+                        "expr": "kube_customresource_info{cluster=~\"${cluster:raw}\", customresource_group=\"ceph.rook.io\"}",
+                        "format": "table",
+                        "fullMetaSearch": false,
+                        "includeNullMetadata": true,
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false,
+                        "useBackend": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "Value": true,
+                        "__name__": true,
+                        "cluster": true,
+                        "container": true,
+                        "customresource_group": true,
+                        "customresource_version": true,
+                        "endpoint": true,
+                        "instance": true,
+                        "job": true,
+                        "namespace": true,
+                        "pod": true,
+                        "service": true
+                      },
+                      "indexByName": {},
+                      "renameByName": {
+                        "customresource_kind": "Kind",
+                        "exported_namespace": "Namespace",
+                        "name": "Name",
+                        "phase": "Phase",
+                        "health": "Health"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.4.0-20801955161",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+                "showHeader": true,
+                "sortBy": [{ "displayName": "Kind", "desc": false }]
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": { "mode": "thresholds" },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{ "value": null, "color": "transparent" }]
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": { "type": "auto" },
+                    "filterable": true,
+                    "inspect": false
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "Phase" },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "Ready": { "text": "Ready", "color": "green", "index": 0 }
+                            }
+                          }
+                        ]
+                      },
+                      { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } }
+                    ]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Health" },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "HEALTH_OK": { "text": "HEALTH_OK", "color": "green", "index": 0 },
+                              "HEALTH_WARN": { "text": "HEALTH_WARN", "color": "yellow", "index": 1 },
+                              "HEALTH_ERR": { "text": "HEALTH_ERR", "color": "red", "index": 2 }
+                            }
+                          }
+                        ]
+                      },
+                      { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-55": {
+        "kind": "Panel",
+        "spec": {
+          "id": 55,
+          "title": "Agent Sandboxes",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "disableTextWrap": false,
+                        "editorMode": "code",
+                        "expr": "kube_customresource_info{cluster=~\"${cluster:raw}\", customresource_group=\"extensions.agents.x-k8s.io\"}",
+                        "format": "table",
+                        "fullMetaSearch": false,
+                        "includeNullMetadata": true,
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false,
+                        "useBackend": false
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "Value": true,
+                        "__name__": true,
+                        "cluster": true,
+                        "container": true,
+                        "customresource_group": true,
+                        "customresource_version": true,
+                        "endpoint": true,
+                        "instance": true,
+                        "job": true,
+                        "namespace": true,
+                        "pod": true,
+                        "service": true
+                      },
+                      "indexByName": {},
+                      "renameByName": {
+                        "customresource_kind": "Kind",
+                        "exported_namespace": "Namespace",
+                        "name": "Name",
+                        "desired_replicas": "Desired Replicas",
+                        "ready_replicas": "Ready Replicas"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "version": "12.4.0-20801955161",
+            "spec": {
+              "options": {
+                "cellHeight": "sm",
+                "footer": { "countRows": false, "fields": "", "reducer": ["sum"], "show": false },
+                "showHeader": true,
+                "sortBy": [{ "displayName": "Kind", "desc": false }]
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": { "mode": "thresholds" },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [{ "value": null, "color": "transparent" }]
+                  },
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": { "type": "auto" },
+                    "filterable": true,
+                    "inspect": false
+                  }
+                },
+                "overrides": []
               }
             }
           }
@@ -5252,6 +5812,176 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
+              "title": "GPU",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 6,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-21"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 6,
+                        "y": 0,
+                        "width": 6,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-22"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 0,
+                        "width": 6,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-23"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 18,
+                        "y": 0,
+                        "width": 6,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-24"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 5,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-25"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 5,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-26"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 13,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-27"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 13,
+                        "width": 12,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-28"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "TabsLayoutTab",
+            "spec": {
+              "title": "Storage",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 6,
+                        "height": 4,
+                        "element": { "kind": "ElementReference", "name": "panel-42" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 6,
+                        "y": 0,
+                        "width": 6,
+                        "height": 4,
+                        "element": { "kind": "ElementReference", "name": "panel-43" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 0,
+                        "width": 12,
+                        "height": 4,
+                        "element": { "kind": "ElementReference", "name": "panel-44" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 4,
+                        "width": 24,
+                        "height": 14,
+                        "element": { "kind": "ElementReference", "name": "panel-45" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "TabsLayoutTab",
+            "spec": {
               "title": "Workloads",
               "layout": {
                 "kind": "GridLayout",
@@ -5433,176 +6163,6 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "GPU",
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": [
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 6,
-                        "height": 5,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-21"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 6,
-                        "y": 0,
-                        "width": 6,
-                        "height": 5,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-22"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 6,
-                        "height": 5,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-23"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 18,
-                        "y": 0,
-                        "width": 6,
-                        "height": 5,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-24"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 5,
-                        "width": 12,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-25"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 5,
-                        "width": 12,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-26"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 13,
-                        "width": 12,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-27"
-                        }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 13,
-                        "width": 12,
-                        "height": 8,
-                        "element": {
-                          "kind": "ElementReference",
-                          "name": "panel-28"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "TabsLayoutTab",
-            "spec": {
-              "title": "Storage",
-              "layout": {
-                "kind": "GridLayout",
-                "spec": {
-                  "items": [
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 0,
-                        "width": 6,
-                        "height": 4,
-                        "element": { "kind": "ElementReference", "name": "panel-42" }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 6,
-                        "y": 0,
-                        "width": 6,
-                        "height": 4,
-                        "element": { "kind": "ElementReference", "name": "panel-43" }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 12,
-                        "height": 4,
-                        "element": { "kind": "ElementReference", "name": "panel-44" }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 0,
-                        "y": 4,
-                        "width": 24,
-                        "height": 14,
-                        "element": { "kind": "ElementReference", "name": "panel-45" }
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "kind": "TabsLayoutTab",
-            "spec": {
               "title": "Custom Resources",
               "layout": {
                 "kind": "GridLayout",
@@ -5614,8 +6174,18 @@
                         "x": 0,
                         "y": 0,
                         "width": 6,
-                        "height": 4,
+                        "height": 5,
                         "element": { "kind": "ElementReference", "name": "panel-46" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 5,
+                        "width": 6,
+                        "height": 5,
+                        "element": { "kind": "ElementReference", "name": "panel-47" }
                       }
                     },
                     {
@@ -5623,18 +6193,8 @@
                       "spec": {
                         "x": 6,
                         "y": 0,
-                        "width": 6,
-                        "height": 4,
-                        "element": { "kind": "ElementReference", "name": "panel-47" }
-                      }
-                    },
-                    {
-                      "kind": "GridLayoutItem",
-                      "spec": {
-                        "x": 12,
-                        "y": 0,
-                        "width": 12,
-                        "height": 4,
+                        "width": 18,
+                        "height": 10,
                         "element": { "kind": "ElementReference", "name": "panel-48" }
                       }
                     },
@@ -5642,9 +6202,9 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 4,
+                        "y": 10,
                         "width": 24,
-                        "height": 12,
+                        "height": 10,
                         "element": { "kind": "ElementReference", "name": "panel-49" }
                       }
                     },
@@ -5652,10 +6212,60 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 16,
+                        "y": 20,
+                        "width": 12,
+                        "height": 8,
+                        "element": { "kind": "ElementReference", "name": "panel-51" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 20,
+                        "width": 12,
+                        "height": 8,
+                        "element": { "kind": "ElementReference", "name": "panel-52" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 28,
+                        "width": 12,
+                        "height": 8,
+                        "element": { "kind": "ElementReference", "name": "panel-53" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 28,
+                        "width": 12,
+                        "height": 8,
+                        "element": { "kind": "ElementReference", "name": "panel-54" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 36,
                         "width": 24,
                         "height": 12,
                         "element": { "kind": "ElementReference", "name": "panel-50" }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 48,
+                        "width": 24,
+                        "height": 6,
+                        "element": { "kind": "ElementReference", "name": "panel-55" }
                       }
                     }
                   ]
