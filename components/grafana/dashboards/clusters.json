@@ -2826,6 +2826,7 @@
                         "disableTextWrap": false,
                         "editorMode": "code",
                         "expr": "sum by (node) (kube_pod_container_resource_requests{cluster=~\"${cluster:raw}\", resource=\"cpu\"}) / sum by (node) (kube_node_status_allocatable{cluster=~\"${cluster:raw}\", resource=\"cpu\"})",
+                        "format": "table",
                         "fullMetaSearch": false,
                         "includeNullMetadata": true,
                         "instant": true,
@@ -2839,7 +2840,29 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "fields": {},
+                      "sort": [{ "field": "node", "desc": false }]
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": { "Time": true },
+                      "indexByName": {},
+                      "renameByName": {}
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
@@ -2857,7 +2880,7 @@
                 "reduceOptions": {
                   "calcs": ["lastNotNull"],
                   "fields": "",
-                  "values": false
+                  "values": true
                 },
                 "showPercentChange": false,
                 "textMode": "auto",
@@ -2903,6 +2926,7 @@
                         "disableTextWrap": false,
                         "editorMode": "code",
                         "expr": "sum by (node) (kube_pod_container_resource_requests{cluster=~\"${cluster:raw}\", resource=\"memory\"}) / sum by (node) (kube_node_status_allocatable{cluster=~\"${cluster:raw}\", resource=\"memory\"})",
+                        "format": "table",
                         "fullMetaSearch": false,
                         "includeNullMetadata": true,
                         "instant": true,
@@ -2916,7 +2940,29 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "fields": {},
+                      "sort": [{ "field": "node", "desc": false }]
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "organize",
+                  "spec": {
+                    "options": {
+                      "excludeByName": { "Time": true },
+                      "indexByName": {},
+                      "renameByName": {}
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
@@ -2934,7 +2980,7 @@
                 "reduceOptions": {
                   "calcs": ["lastNotNull"],
                   "fields": "",
-                  "values": false
+                  "values": true
                 },
                 "showPercentChange": false,
                 "textMode": "auto",
@@ -5783,8 +5829,8 @@
                       "spec": {
                         "x": 0,
                         "y": 14,
-                        "width": 12,
-                        "height": 6,
+                        "width": 24,
+                        "height": 5,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-31"
@@ -5794,10 +5840,10 @@
                     {
                       "kind": "GridLayoutItem",
                       "spec": {
-                        "x": 12,
-                        "y": 14,
-                        "width": 12,
-                        "height": 6,
+                        "x": 0,
+                        "y": 19,
+                        "width": 24,
+                        "height": 5,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-32"
