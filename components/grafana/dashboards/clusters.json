@@ -4852,10 +4852,19 @@
                         "job": true,
                         "namespace": true,
                         "pod": true,
-                        "service": true
+                        "service": true,
+                        "source": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "k8s_cluster_name": 0,
+                        "exported_namespace": 1,
+                        "customresource_kind": 2,
+                        "name": 3,
+                        "ready": 4,
+                        "customresource_group": 5
+                      },
                       "renameByName": {
+                        "k8s_cluster_name": "Cluster",
                         "customresource_group": "Group",
                         "customresource_kind": "Kind",
                         "exported_namespace": "Namespace",
@@ -4912,6 +4921,14 @@
                       },
                       { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } }
                     ]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Cluster" },
+                    "properties": [{ "id": "custom.width", "value": 120 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Namespace" },
+                    "properties": [{ "id": "custom.width", "value": 160 }]
                   }
                 ]
               }
@@ -4980,12 +4997,22 @@
                         "namespace": true,
                         "pod": true,
                         "service": true,
+                        "source": true,
                         "source_name": true,
                         "url": true,
                         "webhook_path": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "k8s_cluster_name": 0,
+                        "exported_namespace": 1,
+                        "customresource_kind": 2,
+                        "name": 3,
+                        "ready": 4,
+                        "suspended": 5,
+                        "revision": 6
+                      },
                       "renameByName": {
+                        "k8s_cluster_name": "Cluster",
                         "customresource_kind": "Kind",
                         "exported_namespace": "Namespace",
                         "name": "Name",
@@ -5043,6 +5070,14 @@
                       },
                       { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } }
                     ]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Cluster" },
+                    "properties": [{ "id": "custom.width", "value": 120 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Namespace" },
+                    "properties": [{ "id": "custom.width", "value": 160 }]
                   }
                 ]
               }
@@ -5105,10 +5140,18 @@
                         "job": true,
                         "namespace": true,
                         "pod": true,
-                        "service": true
+                        "service": true,
+                        "source": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "k8s_cluster_name": 0,
+                        "exported_namespace": 1,
+                        "name": 2,
+                        "parent_gateway": 3,
+                        "hostname": 4
+                      },
                       "renameByName": {
+                        "k8s_cluster_name": "Cluster",
                         "exported_namespace": "Namespace",
                         "name": "Name",
                         "parent_gateway": "Gateway",
@@ -5146,7 +5189,16 @@
                     "inspect": false
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "Cluster" },
+                    "properties": [{ "id": "custom.width", "value": 120 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Namespace" },
+                    "properties": [{ "id": "custom.width", "value": 160 }]
+                  }
+                ]
               }
             }
           }
@@ -5207,10 +5259,18 @@
                         "job": true,
                         "namespace": true,
                         "pod": true,
-                        "service": true
+                        "service": true,
+                        "source": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "k8s_cluster_name": 0,
+                        "exported_namespace": 1,
+                        "name": 2,
+                        "replica_type": 3,
+                        "bucket": 4
+                      },
                       "renameByName": {
+                        "k8s_cluster_name": "Cluster",
                         "exported_namespace": "Namespace",
                         "name": "Name",
                         "replica_type": "Replica Type",
@@ -5248,7 +5308,16 @@
                     "inspect": false
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "Cluster" },
+                    "properties": [{ "id": "custom.width", "value": 120 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Namespace" },
+                    "properties": [{ "id": "custom.width", "value": 160 }]
+                  }
+                ]
               }
             }
           }
@@ -5309,10 +5378,17 @@
                         "job": true,
                         "namespace": true,
                         "pod": true,
-                        "service": true
+                        "service": true,
+                        "source": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "k8s_cluster_name": 0,
+                        "exported_namespace": 1,
+                        "name": 2,
+                        "phase": 3
+                      },
                       "renameByName": {
+                        "k8s_cluster_name": "Cluster",
                         "exported_namespace": "Namespace",
                         "name": "Name",
                         "phase": "Phase"
@@ -5368,6 +5444,14 @@
                       },
                       { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } }
                     ]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Cluster" },
+                    "properties": [{ "id": "custom.width", "value": 120 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Namespace" },
+                    "properties": [{ "id": "custom.width", "value": 160 }]
                   }
                 ]
               }
@@ -5429,10 +5513,19 @@
                         "job": true,
                         "namespace": true,
                         "pod": true,
-                        "service": true
+                        "service": true,
+                        "source": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "k8s_cluster_name": 0,
+                        "exported_namespace": 1,
+                        "customresource_kind": 2,
+                        "name": 3,
+                        "phase": 4,
+                        "health": 5
+                      },
                       "renameByName": {
+                        "k8s_cluster_name": "Cluster",
                         "customresource_kind": "Kind",
                         "exported_namespace": "Namespace",
                         "name": "Name",
@@ -5507,6 +5600,14 @@
                       },
                       { "id": "custom.cellOptions", "value": { "mode": "basic", "type": "color-background" } }
                     ]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Cluster" },
+                    "properties": [{ "id": "custom.width", "value": 120 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Namespace" },
+                    "properties": [{ "id": "custom.width", "value": 160 }]
                   }
                 ]
               }
@@ -5568,10 +5669,19 @@
                         "job": true,
                         "namespace": true,
                         "pod": true,
-                        "service": true
+                        "service": true,
+                        "source": true
                       },
-                      "indexByName": {},
+                      "indexByName": {
+                        "k8s_cluster_name": 0,
+                        "exported_namespace": 1,
+                        "customresource_kind": 2,
+                        "name": 3,
+                        "desired_replicas": 4,
+                        "ready_replicas": 5
+                      },
                       "renameByName": {
+                        "k8s_cluster_name": "Cluster",
                         "customresource_kind": "Kind",
                         "exported_namespace": "Namespace",
                         "name": "Name",
@@ -5610,7 +5720,16 @@
                     "inspect": false
                   }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": { "id": "byName", "options": "Cluster" },
+                    "properties": [{ "id": "custom.width", "value": 120 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Namespace" },
+                    "properties": [{ "id": "custom.width", "value": 160 }]
+                  }
+                ]
               }
             }
           }
