@@ -4858,10 +4858,10 @@
                       "indexByName": {
                         "k8s_cluster_name": 0,
                         "exported_namespace": 1,
-                        "customresource_kind": 2,
-                        "name": 3,
-                        "ready": 4,
-                        "customresource_group": 5
+                        "customresource_group": 2,
+                        "customresource_kind": 3,
+                        "name": 4,
+                        "ready": 5
                       },
                       "renameByName": {
                         "k8s_cluster_name": "Cluster",
