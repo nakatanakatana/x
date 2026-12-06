@@ -111,4 +111,4 @@ memcached:
       cpu: 50m
       memory: 128Mi
     limits:
-      memory: 512Mi
+      memory: 1280Mi
