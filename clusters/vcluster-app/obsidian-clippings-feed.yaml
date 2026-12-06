@@ -17,8 +17,11 @@ spec:
       app: obsidian-clippings-feed
   template:
     metadata:
+      annotations:
+        resource.opentelemetry.io/service.name: obsidian-clippings-feed
       labels:
         app: obsidian-clippings-feed
+        app.kubernetes.io/name: obsidian-clippings-feed
     spec:
       containers:
         - name: obsidian-clippings-feed

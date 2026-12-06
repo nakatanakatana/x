@@ -15,6 +15,49 @@
       "autoRefresh": "30s"
     },
     "links": [],
+    "annotations": [
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "grafana",
+            "version": "v0",
+            "spec": {}
+          },
+          "enable": true,
+          "hide": true,
+          "iconColor": "rgba(0, 211, 255, 1)",
+          "name": "Annotations & Alerts",
+          "builtIn": true,
+          "legacyOptions": {
+            "type": "dashboard"
+          }
+        }
+      },
+      {
+        "kind": "AnnotationQuery",
+        "spec": {
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "datasource": { "name": "local-mimir" },
+            "spec": {
+              "expr": "(count by (namespace, container, image_spec) (kube_pod_container_info{namespace=~\"app|auth\"}) > 0) unless (count by (namespace, container, image_spec) (kube_pod_container_info{namespace=~\"app|auth\"} offset 5m) > 0)",
+              "titleFormat": "Deploy: {{container}}",
+              "textFormat": "{{image_spec}} ({{namespace}})",
+              "tagKeys": "namespace,container",
+              "step": "1m"
+            }
+          },
+          "enable": true,
+          "hide": false,
+          "iconColor": "#F2CC0C",
+          "name": "Deployments (Container Image)"
+        }
+      }
+    ],
     "variables": [
       {
         "kind": "QueryVariable",
@@ -108,7 +151,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | rate() by (resource.service.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | rate() by (resource.service.name, resource.service.version)"
                       }
                     }
                   }
@@ -160,7 +203,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (status = error || span.http.response.status_code >= 500 || span.http.status_code >= 500) } | rate() by (resource.service.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (status = error || span.http.response.status_code >= 500 || span.http.status_code >= 500) } | rate() by (resource.service.name, resource.service.version)"
                       }
                     }
                   }
@@ -212,7 +255,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | quantile_over_time(duration, .50) by (resource.service.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | quantile_over_time(duration, .50) by (resource.service.name, resource.service.version)"
                       }
                     }
                   }
@@ -227,7 +270,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | quantile_over_time(duration, .95) by (resource.service.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | quantile_over_time(duration, .95) by (resource.service.name, resource.service.version)"
                       }
                     }
                   }
@@ -242,7 +285,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | quantile_over_time(duration, .99) by (resource.service.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && kind = server && (span.http.request.method != nil || span.http.method != nil) } | quantile_over_time(duration, .99) by (resource.service.name, resource.service.version)"
                       }
                     }
                   }
@@ -398,7 +441,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && (span.db.system != nil || span.db.system.name != nil) } | rate() by (resource.service.name, span.db.system.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && (span.db.system != nil || span.db.system.name != nil) } | rate() by (resource.service.name, resource.service.version, span.db.system.name)"
                       }
                     }
                   }
@@ -450,7 +493,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && (span.db.system != nil || span.db.system.name != nil) } | quantile_over_time(duration, .50) by (resource.service.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && (span.db.system != nil || span.db.system.name != nil) } | quantile_over_time(duration, .50) by (resource.service.name, resource.service.version)"
                       }
                     }
                   }
@@ -465,7 +508,7 @@
                       "datasource": { "name": "local-tempo" },
                       "spec": {
                         "queryType": "traceql",
-                        "query": "{ resource.service.name =~ \"${service:regex}\" && (span.db.system != nil || span.db.system.name != nil) } | quantile_over_time(duration, .95) by (resource.service.name)"
+                        "query": "{ resource.service.name =~ \"${service:regex}\" && (span.db.system != nil || span.db.system.name != nil) } | quantile_over_time(duration, .95) by (resource.service.name, resource.service.version)"
                       }
                     }
                   }
@@ -1334,6 +1377,173 @@
             }
           }
         }
+      },
+      "p20": {
+        "kind": "Panel",
+        "spec": {
+          "id": 20,
+          "title": "Running Workload Versions (app / auth)",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "table",
+            "spec": {
+              "fieldConfig": { "defaults": {}, "overrides": [] },
+              "options": { "showHeader": true, "cellHeight": "sm" }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "count by (namespace, pod, container, image_spec) (kube_pod_container_info{namespace=~\"app|auth\"})",
+                        "format": "table",
+                        "instant": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": [
+                {
+                  "kind": "organize",
+                  "spec": {
+                    "id": "organize",
+                    "options": {
+                      "excludeByName": { "Time": true, "Value": true },
+                      "indexByName": {
+                        "namespace": 0,
+                        "container": 1,
+                        "image_spec": 2,
+                        "pod": 3
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "p21": {
+        "kind": "Panel",
+        "spec": {
+          "id": 21,
+          "title": "Container CPU Usage by Image Version",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (namespace, container, image_spec) (rate(container_cpu_usage_seconds_total{namespace=~\"app|auth\", container!=\"\"}[5m]) * on (namespace, pod, container) group_left (image_spec) kube_pod_container_info{namespace=~\"app|auth\"})",
+                        "legendFormat": "{{container}} ({{image_spec}})",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p22": {
+        "kind": "Panel",
+        "spec": {
+          "id": 22,
+          "title": "Container Memory Working Set by Image Version",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "bytes",
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "fillOpacity": 10,
+                    "showPoints": "auto"
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
+                "tooltip": { "mode": "multi", "sort": "desc" }
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum by (namespace, container, image_spec) (container_memory_working_set_bytes{namespace=~\"app|auth\", container!=\"\"} * on (namespace, pod, container) group_left (image_spec) kube_pod_container_info{namespace=~\"app|auth\"})",
+                        "legendFormat": "{{container}} ({{image_spec}})",
+                        "range": true
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -1391,6 +1601,22 @@
                     { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 10, "element": { "kind": "ElementReference", "name": "p9" } } },
                     { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 10, "width": 24, "height": 10, "element": { "kind": "ElementReference", "name": "p10" } } },
                     { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 20, "width": 24, "height": 10, "element": { "kind": "ElementReference", "name": "p11" } } }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "kind": "TabsLayoutTab",
+            "spec": {
+              "title": "Versions",
+              "layout": {
+                "kind": "GridLayout",
+                "spec": {
+                  "items": [
+                    { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 10, "element": { "kind": "ElementReference", "name": "p20" } } },
+                    { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 10, "width": 12, "height": 9, "element": { "kind": "ElementReference", "name": "p21" } } },
+                    { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 10, "width": 12, "height": 9, "element": { "kind": "ElementReference", "name": "p22" } } }
                   ]
                 }
               }

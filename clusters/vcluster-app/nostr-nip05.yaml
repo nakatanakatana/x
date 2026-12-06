@@ -15,8 +15,11 @@ spec:
   replicas: 2
   template:
     metadata:
+      annotations:
+        resource.opentelemetry.io/service.name: nostr-nip05
       labels:
         run: nostr-nip05
+        app.kubernetes.io/name: nostr-nip05
     spec:
       containers:
       - name: nostr-nip05

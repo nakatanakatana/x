@@ -86,7 +86,7 @@ spec:
             - name: OTEL_SERVICE_NAME
               value: nostr-relay
             - name: OTEL_RESOURCE_ATTRIBUTES
-              value: k8s.pod.name=$(K8S_POD_NAME),k8s.namespace.name=$(K8S_NAMESPACE_NAME),k8s.cluster.name=vcluster-app
+              value: k8s.pod.name=$(K8S_POD_NAME),k8s.namespace.name=$(K8S_NAMESPACE_NAME),k8s.container.name=nostr-relay,k8s.cluster.name=vcluster-app
           ports:
             - name: protocol
               containerPort: 8080

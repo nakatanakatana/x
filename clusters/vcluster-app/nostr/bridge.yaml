@@ -143,7 +143,7 @@ spec:
             - name: OTEL_SERVICE_NAME
               value: nostr-bridge
             - name: OTEL_RESOURCE_ATTRIBUTES
-              value: k8s.pod.name=$(K8S_POD_NAME),k8s.namespace.name=$(K8S_NAMESPACE_NAME),k8s.cluster.name=vcluster-app
+              value: k8s.pod.name=$(K8S_POD_NAME),k8s.namespace.name=$(K8S_NAMESPACE_NAME),k8s.container.name=nostr-bridge,k8s.cluster.name=vcluster-app
           ports:
             - name: http
               containerPort: 8080
