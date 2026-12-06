@@ -3462,20 +3462,20 @@
                 "overrides": [
                   {
                     "matcher": { "id": "byName", "options": "Desired" },
-                    "properties": [{ "id": "custom.width", "value": 80 }]
+                    "properties": [{ "id": "custom.width", "value": 55 }]
                   },
                   {
                     "matcher": { "id": "byName", "options": "Ready" },
-                    "properties": [{ "id": "custom.width", "value": 70 }]
+                    "properties": [{ "id": "custom.width", "value": 55 }]
                   },
                   {
                     "matcher": { "id": "byName", "options": "Available" },
-                    "properties": [{ "id": "custom.width", "value": 85 }]
+                    "properties": [{ "id": "custom.width", "value": 55 }]
                   },
                   {
                     "matcher": { "id": "byName", "options": "Unavailable" },
                     "properties": [
-                      { "id": "custom.width", "value": 105 },
+                      { "id": "custom.width", "value": 55 },
                       {
                         "id": "thresholds",
                         "value": {
@@ -3631,16 +3631,16 @@
                 "overrides": [
                   {
                     "matcher": { "id": "byName", "options": "Desired" },
-                    "properties": [{ "id": "custom.width", "value": 80 }]
+                    "properties": [{ "id": "custom.width", "value": 55 }]
                   },
                   {
                     "matcher": { "id": "byName", "options": "Ready" },
-                    "properties": [{ "id": "custom.width", "value": 70 }]
+                    "properties": [{ "id": "custom.width", "value": 55 }]
                   },
                   {
                     "matcher": { "id": "byName", "options": "Unavailable" },
                     "properties": [
-                      { "id": "custom.width", "value": 105 },
+                      { "id": "custom.width", "value": 55 },
                       {
                         "id": "thresholds",
                         "value": {
