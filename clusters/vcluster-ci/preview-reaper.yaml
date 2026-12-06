@@ -180,7 +180,7 @@ spec:
 
                       state = pr_data.get("state")
                       is_open = state == "open"
-                      has_label = any(lbl.get("name") == "preview" for lbl in pr_data.get("labels", []))
+                      has_label = any(lbl.get("name") in ("preview", "tagpr") for lbl in pr_data.get("labels", []))
                       print(f"info: checked {ns} ({repo}#{pr}): state={state}, has_preview_label={has_label}", file=sys.stderr)
                       if not is_open or not has_label:
                           print(f"info: marking {ns} for deletion", file=sys.stderr)
