@@ -44,7 +44,7 @@
             "version": "v0",
             "datasource": { "name": "local-mimir" },
             "spec": {
-              "expr": "(count by (namespace, container, image_spec) (kube_pod_container_info{namespace=~\"app|auth\"}) > 0) unless (count by (namespace, container, image_spec) (kube_pod_container_info{namespace=~\"app|auth\"} offset 5m) > 0)",
+              "expr": "(count by (namespace, container, image_spec) (kube_pod_container_info{namespace=~\"app|auth\"}) > 0) unless (count by (namespace, container, image_spec) (kube_pod_container_info{namespace=~\"app|auth\"} offset 1m) > 0)",
               "titleFormat": "Deploy: {{container}}",
               "textFormat": "{{image_spec}} ({{namespace}})",
               "tagKeys": "namespace,container",
