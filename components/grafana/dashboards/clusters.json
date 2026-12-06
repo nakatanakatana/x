@@ -3455,13 +3455,27 @@
                     "align": "auto",
                     "cellOptions": { "type": "auto" },
                     "filterable": true,
-                    "inspect": false
+                    "inspect": false,
+                    "minWidth": 100
                   }
                 },
                 "overrides": [
                   {
+                    "matcher": { "id": "byName", "options": "Desired" },
+                    "properties": [{ "id": "custom.width", "value": 55 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Ready" },
+                    "properties": [{ "id": "custom.width", "value": 55 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Available" },
+                    "properties": [{ "id": "custom.width", "value": 55 }]
+                  },
+                  {
                     "matcher": { "id": "byName", "options": "Unavailable" },
                     "properties": [
+                      { "id": "custom.width", "value": 55 },
                       {
                         "id": "thresholds",
                         "value": {
@@ -3610,13 +3624,23 @@
                     "align": "auto",
                     "cellOptions": { "type": "auto" },
                     "filterable": true,
-                    "inspect": false
+                    "inspect": false,
+                    "minWidth": 100
                   }
                 },
                 "overrides": [
                   {
+                    "matcher": { "id": "byName", "options": "Desired" },
+                    "properties": [{ "id": "custom.width", "value": 55 }]
+                  },
+                  {
+                    "matcher": { "id": "byName", "options": "Ready" },
+                    "properties": [{ "id": "custom.width", "value": 55 }]
+                  },
+                  {
                     "matcher": { "id": "byName", "options": "Unavailable" },
                     "properties": [
+                      { "id": "custom.width", "value": 55 },
                       {
                         "id": "thresholds",
                         "value": {
