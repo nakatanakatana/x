@@ -12,8 +12,11 @@ spec:
       app: preview-auth-proxy
   template:
     metadata:
+      annotations:
+        resource.opentelemetry.io/service.name: preview-auth-proxy
       labels:
         app: preview-auth-proxy
+        app.kubernetes.io/name: preview-auth-proxy
     spec:
       automountServiceAccountToken: false
       securityContext:
