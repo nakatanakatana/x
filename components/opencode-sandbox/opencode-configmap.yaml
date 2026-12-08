@@ -30,8 +30,8 @@ data:
             "deepseek-v4.1-flash-free": {
               "name": "deepseek-v4.1-flash-free"
             },
-            "strata/inkling-2-mini-sq-10": {
-              "name": "Inkling-2-Mini SQ-10 (Strata)"
+            "strata/qwen4-35b-a3b-gsq-rco-iq3_xxs": {
+              "name": "Qwen4-35B-A3B GSQ-RCO IQ3_XXS (Strata)"
             }
           }
         }
