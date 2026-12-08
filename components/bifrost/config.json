@@ -49,7 +49,7 @@
         {
           "name": "strata-local",
           "value": "env.STRATA_API_KEY",
-          "models": ["inkling-2-mini-sq-10"]
+          "models": ["qwen4-35b-a3b-gsq-rco-iq3_xxs"]
         }
       ]
     }
