@@ -9,7 +9,7 @@ controlPlane:
       image:
         registry: ghcr.io
         repository: loft-sh/kubernetes
-        tag: v1.36.7@sha256:a08d2d9557508479ed9c8e21752c5fc5ae8f2545d2db72d248bbeafcd039ffdc
+        tag: v1.36.7@sha256:f0d5c8d457f301c50418e74589adf0fdb377949fd38ab09089ce4fdcb87a6a44
       resources:
         limits:
           cpu: 100m
