@@ -28,8 +28,8 @@ metadata:
 spec:
   image:
     repository: litestream/litestream
-    tag: 0.5.19
-    digest: sha256:d079dc4d93507f3ac8c7b6a34ede85433056002eacc463f401dc5624e7fff25c
+    tag: 0.5.20
+    digest: sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
     pullPolicy: IfNotPresent
   injection:
     targetContainer: sqlite3
@@ -77,8 +77,8 @@ metadata:
 spec:
   image:
     repository: litestream/litestream
-    tag: 0.5.19
-    digest: sha256:d079dc4d93507f3ac8c7b6a34ede85433056002eacc463f401dc5624e7fff25c
+    tag: 0.5.20
+    digest: sha256:476fc859510fdf28362ba41919ac43e74d3a60ece4adba7db188d0e1f534587e
     pullPolicy: IfNotPresent
   injection:
     targetContainer: feed-reader
