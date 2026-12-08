@@ -77,7 +77,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: mcp-grafana
-          image: grafana/mcp-grafana:2.5.0@sha256:2c3eaf4aeb44d7b2dce346065be9951a35a131948e2b8d8aa6da6a8405c0d4cd
+          image: grafana/mcp-grafana:2.6.0@sha256:5584c32ab27830bc67e84b78644deb8c1599e2d94bc7f845a085d275f95fd701
           args:
             - -t
             - streamable-http
