@@ -45,7 +45,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: feed-reader
-          image: ghcr.io/nakatanakatana/feed-reader:0.31.0@sha256:846db835a4087dd757eb937dd3849eec910047c13b1754d8c944302b3aef5317
+          image: ghcr.io/nakatanakatana/feed-reader:0.32.0@sha256:9b87b7d9863d053cf091799920ccb000e5e49771eddd68723ac1d5793dbb1c3a
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
