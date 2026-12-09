@@ -186,6 +186,8 @@ spec:
                   env:
                     - name: CORS_ALLOWED_ORIGINS
                       value: https://${HOST}
+                    - name: OTEL_SDK_DISABLED
+                      value: "true"
                   volumeMounts:
                     - name: data
                       mountPath: /data
