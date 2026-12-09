@@ -846,9 +846,10 @@ and post-restart retrieval pass against Ceph RGW:
 - **Host-cluster receiver (`alloy-receiver`)**:
   `grafana-k8s-monitoring-alloy-receiver.monitoring.svc.cluster.local`
   (configured via `applicationObservability` in `components/monitoring/values.yaml`)
-  listens on OTLP gRPC (`:4317`) and OTLP HTTP (`:4318`), and forwards traces via
-  OTLP gRPC with `tls.insecure: true` (`destinations.tracesService`) to
-  `tempo-distributor.monitoring.svc.cluster.local:4317`.
+  listens on OTLP gRPC (`:4317`) and OTLP HTTP (`:4318`), drops probe/scrape
+  spans (`/healthz`, `/readyz`, `/metrics`) via `applicationObservability.traces.filters.span`,
+  and forwards traces via OTLP gRPC with `tls.insecure: true`
+  (`destinations.tracesService`) to `tempo-distributor.monitoring.svc.cluster.local:4317`.
 - **`vcluster-app` service replication**:
   `clusters/home/resources/vcluster-app.yaml` replicates
   `monitoring/grafana-k8s-monitoring-alloy-receiver` into the virtual cluster as
@@ -909,6 +910,12 @@ env:
     valueFrom:
       fieldRef:
         fieldPath: metadata.name
+  - name: OTEL_TRACES_EXPORTER
+    value: "otlp"
+  - name: OTEL_METRICS_EXPORTER
+    value: "none"
+  - name: OTEL_LOGS_EXPORTER
+    value: "none"
   - name: OTEL_EXPORTER_OTLP_ENDPOINT
     value: "http://otel-collector.observability.svc.cluster.local:4317" # or :4318 for HTTP
   - name: OTEL_EXPORTER_OTLP_PROTOCOL
@@ -925,10 +932,12 @@ or `:4318`.)
 
 #### Application requirements
 
-- **HTTP propagation and filtering**: Wrap HTTP servers and outbound HTTP clients
-  with OTel middleware (`otelhttp`) propagating W3C `traceparent` headers, and
-  exclude probe/scrape paths (`/healthz`, `/readyz`, `/metrics`) from span
-  creation.
+- **HTTP propagation and filtering**: Instrument HTTP servers and outbound HTTP
+  clients with OpenTelemetry (`otelc` compile-time instrumentation or `otelhttp`)
+  propagating W3C `traceparent` headers. Probe/scrape paths (`/healthz`,
+  `/readyz`, `/metrics`) are dropped at the collector
+  (`applicationObservability.traces.filters.span`) so auto-instrumented workloads
+  do not need application-side path filters.
 - **SQLite tracing**: Wrap `database/sql` with `otelsql` (`db.system=sqlite`),
   execute queries with `QueryContext` / `ExecContext` / `BeginTx` so spans inherit request
   context, and use parameterized SQL only (do not record raw bind values in span

@@ -1042,6 +1042,14 @@ applicationObservability:
         - service.version
         - service.instance.id
   traces:
+    filters:
+      span:
+        - 'attributes["url.path"] == "/healthz"'
+        - 'attributes["url.path"] == "/readyz"'
+        - 'attributes["url.path"] == "/metrics"'
+        - 'attributes["http.route"] == "/healthz"'
+        - 'attributes["http.route"] == "/readyz"'
+        - 'attributes["http.route"] == "/metrics"'
     transforms:
       resource:
         - 'set(attributes["service.version"], attributes["container.image.tag"]) where attributes["service.version"] == nil and attributes["container.image.tag"] != nil'
