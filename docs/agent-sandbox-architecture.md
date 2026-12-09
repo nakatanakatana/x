@@ -1,6 +1,6 @@
 # Agent Sandbox Runtime Architecture
 
-This document describes the architecture of the AI coding agent (OpenCode) runtime environment deployed inside the `vcluster-agent` virtual cluster on the `home` host cluster.
+This document describes the current architecture of the AI coding agent (OpenCode) runtime environment deployed inside the `vcluster-agent` virtual cluster on the `home` host cluster. For the planned redesign (`agentgateway`, `credential-broker`, owner-scoped `sandbox-router`, and TUI/OSC 7501 & 7577 runtime), see [agent-sandbox-redesign-plan.md](agent-sandbox-redesign-plan.md).
 
 ## Overview
 
@@ -16,7 +16,6 @@ flowchart TB
 
   subgraph Host["Host Cluster (home)"]
     ESO["External Secrets Operator<br/>(1password-sdk)"]
-    Ceph["Rook-Ceph<br/>(rook-ceph-block /<br/>rook-ceph-rbd-snapshot)"]
     StrataHost["strata (ns: strata)<br/>AMD GPU Local LLM"]
 
     subgraph VC["vcluster-agent (host ns: agent)"]
@@ -45,7 +44,6 @@ flowchart TB
   User -- "Ingress: llm-proxy" --> Bifrost
   ESO -- "fromHost.secrets sync" --> VC
   StrataHost -. "replicateServices" .-> StrataSvc
-  Ceph -. "PVC / VolumeSnapshot" .-> SbxPod
 
   SbxCtl -- "K8s API (ns: sandbox only)" --> SbxNS
   SbxCtl -- "PUT/DELETE user-token (:3129)" --> Egress
@@ -201,6 +199,16 @@ Run the policy test suite with:
 go test ./tests -run TestAgentSandboxPolicies
 ```
 
+## Planned Redesign
+
+The next iteration of this architecture is specified in [agent-sandbox-redesign-plan.md](agent-sandbox-redesign-plan.md) and introduces five structural changes:
+
+- **Replace `egress-proxy` with `agentgateway` (no TLS MITM)**: Unify MCP gateway routing (GitHub, in-cluster Grafana, GCP), Git/API L7 reverse proxying (`git` `url.insteadOf`), and TLS passthrough `CONNECT` for package registries while retiring the custom proxy CA.
+- **Dedicated `credential-broker` (Envoy `extAuthz` v3 gRPC + Admin API)**: Decouple credential management from the proxy, persist only non-reissuable state (grants and AES-256-GCM encrypted OAuth refresh tokens) in SQLite on a dedicated PVC, and authenticate to GCP via Pocket ID OIDC Workload Identity Federation (WIF) without static keys.
+- **Per-sandbox permission profiles and two-layer downscoping**: Combine provider-side token downscoping / least-privilege Service Accounts with gateway-side L7 and MCP tool filtering (with a path toward per-sandbox OIDC/SPIFFE identity metadata).
+- **Owner-scoped `sandbox-router` and `pods/exec` removal**: Remove `pods/exec` from `sandbox-control`, enable `--authz-mode=scoped-token` on `sandbox-router`, and restrict access to sandboxes owned by the authenticated user.
+- **TUI runtime with PTY supervisor (OSC 7501 / OSC 7577)**: Replace `opencode serve` with an allowlisted TUI supervisor that uses OSC 7501 for safe idle suspend and HMAC-verified OSC 7577 for session resume, persisting `/home/opencode` alongside `/workspace` on the Ceph PVC.
+
 ## Related Files
 
 | Path | Description |
@@ -222,3 +230,4 @@ go test ./tests -run TestAgentSandboxPolicies
 | [components/strata/](../components/strata/deployment.yaml) | Host-side local LLM inference server `strata` |
 | [tests/policies/agent_sandbox.rego](../tests/policies/agent_sandbox.rego) | OPA/Rego policies for the agent runtime |
 | [tests/agent_sandbox_policy_test.go](../tests/agent_sandbox_policy_test.go) | Go test suite for the agent sandbox policies |
+| [docs/agent-sandbox-redesign-plan.md](agent-sandbox-redesign-plan.md) | Target redesign specification and phased migration plan |
