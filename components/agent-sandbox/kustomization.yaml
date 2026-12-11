@@ -5,7 +5,7 @@ resources:
   - https://github.com/kubernetes-sigs/agent-sandbox//sandbox-router/deploy?ref=v1.0.14
 images:
   - name: registry.k8s.io/agent-sandbox/sandbox-router-go
-    newTag: v1.0.13@sha256:12b82cfbcfe12f435e2a02e02392fd47a5dcb76b6d8de67d0320e2a9f0792182
+    newTag: v1.0.14@sha256:1155cbe59a4d70ffe7291dee818a67a2244662fbbe6c6eb51eba6eb31da4bd5e
 patches:
   - target:
       kind: NetworkPolicy
