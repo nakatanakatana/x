@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: sqlite3
-          image: docker.io/keinos/sqlite3:3.54.1@sha256:7a27ea1dab16aa5d8e67a7ed5e173f8d292e2306b421fbfc83c9712fa209b78c
+          image: docker.io/keinos/sqlite3:3.55.0@sha256:d43a113cf47d312885130512fdee0cea29bb47b80fe499c43ac4f9279d685018
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
