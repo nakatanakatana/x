@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: obsidian-clippings-feed
-          image: ghcr.io/nakatanakatana/obsidian-clippings-feed:latest@sha256:71867f3310dd0f5960a3ccabc5ed74c10fc52e46221f4f01b596c2b7ccb33635
+          image: ghcr.io/nakatanakatana/obsidian-clippings-feed:latest@sha256:8b9f343346cf854ebf9bb9a1348c209a84bd04176355048a84fe3dbf0ce25ee6
           imagePullPolicy: Always
           env:
             - name: FEED_TARGET_DIR
@@ -37,7 +37,7 @@ spec:
             - containerPort: 8080
       initContainers:
         - name: livesync-bridge
-          image: ghcr.io/nakatanakatana/livesync-bridge:latest@sha256:a5e771529f8fcf4da650d8867f72a346e5a365c8b0234a8c7a304240f0e038c9
+          image: ghcr.io/nakatanakatana/livesync-bridge:latest@sha256:fac2dec668290b2cd6aad81d6a4eaf73bae3ca20d30a7da276eec97d46e85e5e
           imagePullPolicy: Always
           restartPolicy: Always
           volumeMounts:
