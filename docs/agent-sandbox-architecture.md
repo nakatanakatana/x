@@ -137,7 +137,7 @@ flowchart TB
 | WarmPool | `pi-ephemeral-pool` (`replicas: 1`, `readinessGracePeriodSeconds: 120`) | None |
 | Network policy management | `networkPolicyManagement: Unmanaged` (managed explicitly in namespace) | Same |
 
-Both templates require node affinity `network != slow` and set `PTY_SUPERVISOR_IDLE_THRESHOLD=30m`.
+Both templates require node affinity `network != slow` and set `PTY_SUPERVISOR_IDLE_THRESHOLD=5m`.
 
 - **`pty-supervisor`**:
   - Supervises `pi` inside a PTY with a 64KiB scrollback ring buffer and serves an embedded offline xterm.js v6 + FitAddon web terminal (`GET /`, `GET /ws/pty`, `GET /status`, `GET/POST /profile`, `GET /static/`) with `Ctrl+Shift+C`/`Ctrl+Shift+V`/`Cmd+C`, write-only OSC 52 clipboard support, and OSC 7501 tab title badges.
