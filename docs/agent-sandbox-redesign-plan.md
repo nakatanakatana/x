@@ -196,23 +196,28 @@ To move from Pod-IP-based correlation toward cryptographic per-sandbox identity 
 
 ---
 
-### 4. TUI Runtime with PTY Supervisor + OSC 7501 / OSC 7577
+### 4. Web-Only `pi` TUI Runtime with PTY Supervisor + OSC 7501 / OSC 7577
 
-Instead of running `opencode serve`, each Sandbox Pod runs a lightweight **PTY supervisor** listening on a single HTTP/WebSocket port behind `sandbox-router`:
+Instead of running `opencode serve` or exposing an SSH gateway, each Sandbox Pod runs a lightweight **PTY supervisor** (`cmd/pty-supervisor` in `nakatanakatana/mytools`, packaged together with `@earendil-works/pi-coding-agent` in `ghcr.io/nakatanakatana/pi-sandbox`) listening on `:4096` behind `sandbox-router`:
 
-1. **No raw shell exposure**: The supervisor spawns only an allowlisted agent TUI binary (e.g., `opencode`, and in the future `claude` or `pi`) inside a PTY—users cannot drop to an arbitrary shell to plant credentials.
+1. **Web-only access & no raw shell exposure**:
+   - All user access flows through `Browser -> sandbox-control (Web UI + Owner Check + v2 Scoped Token) -> sandbox-router -> pty-supervisor (:4096)`.
+   - The embedded SSH gateway (`sshgw`, port `2222`, `Service/sandbox-control-ssh`) and shared `opencode-server-auth` Secret are retired.
+   - `pty-supervisor` spawns only allowlisted `pi` invocations inside a PTY—users cannot drop to an arbitrary shell to plant credentials.
+   - `GET /` serves an embedded xterm.js terminal UI (bundled offline in the container image, no external CDN dependency) connected to `GET /ws/pty` with scrollback replay and terminal resize support.
 2. **OSC 7501 (Safe Auto-Suspend)**:
-   - The supervisor parses `ESC ] 7501 ; state=...` from PTY output.
-   - `state=working` blocks auto-suspend.
-   - When `state=idle`, `done`, or `blocked` persists beyond the configured idle threshold, the supervisor reports suspend readiness to `sandbox-control`, which suspends the Sandbox while preserving its PVC.
+   - `pi` (`>= v1.1.0`) natively emits `ESC ] 7501 ; state=...` over the PTY.
+   - `pty-supervisor` tracks `working` / `idle` / `done` / `blocked` / `error` and exposes `GET /status` (`state`, `idle_seconds`, `can_suspend`).
+   - `state=working` blocks auto-suspend (`can_suspend: false`). When `idle`, `done`, or `blocked` persists beyond the configured idle threshold (default `30m`), `sandbox-control`'s background idle monitor safely suspends the Sandbox while preserving its PVC.
 3. **OSC 7577 (Signed Session Resume)**:
-   - On PTY startup, the supervisor injects a per-PTY random `OSC7577_TOKEN` environment variable.
-   - When the agent emits `ESC ] 7577 ; pid=...:time=...:argv=...:mac=...`, the supervisor verifies the HMAC-SHA256 signature, validates that `argv[0]` is on the permitted binary allowlist with no disallowed flags, and persists the resume `argv` in the PVC state directory.
-   - On resume, the supervisor restarts the agent with the persisted `argv` to restore the session.
-4. **Persistent state storage**:
-   - Update `opencode-persistent` so both `/workspace` and agent state (`/home/opencode`) reside on the `rook-ceph-block` PVC (using `subPath` mounts on a single PVC) so session history survives suspend/resume.
-5. **Pre-implementation check**:
-   - Verify whether the pinned OpenCode version (`2.5.0`) emits OSC 7501 / 7577 natively or requires a thin wrapper/hook script around the `opencode` binary.
+   - On PTY startup, `pty-supervisor` injects a per-PTY random `OSC7577_TOKEN` environment variable.
+   - `pi` (`>= v1.7.0`) natively emits `ESC ] 7577 ; ... ; mac=<hex>` with its resume command (`pi --session <id>`).
+   - `pty-supervisor` verifies the timestamp window (±60s), `SHA-256(payload_body + ":" + OSC7577_TOKEN)` in constant time, and `argv[0] == "pi"`, then persists the verified `argv` in `/home/pi/.local/state/pty-supervisor/resume.json` (on the PVC).
+   - On resume, `pty-supervisor` restarts `pi` with the persisted `argv` to restore the session.
+4. **Persistent state storage (`pi-persistent`)**:
+   - `SandboxTemplate` resources are renamed to `pi-ephemeral` (`SandboxWarmPool/pi-ephemeral-pool`) and `pi-persistent`.
+   - `pi-persistent` mounts a single `rook-ceph-block` PVC (`workspace`, `20Gi`) via `subPath` for both `/workspace` (`subPath: workspace`) and `/home/pi` (`subPath: home`) so `~/.pi/agent/sessions/` and `resume.json` survive suspend/resume.
+   - `pi` connects to `bifrost` via `~/.pi/agent/models.json` (with `x-bf-lh-sandbox-id` / `x-bf-lh-sandbox-template` headers) and to `agentgateway` via `~/.pi/agent/mcp.json` (`/mcp/github`, `/mcp/grafana`, `/mcp/gcp`, `/mcp/slack`).
 
 ---
 
@@ -241,11 +246,11 @@ Instead of running `opencode serve`, each Sandbox Pod runs a lightweight **PTY s
   - Update sandbox templates (`gitconfig` `url.insteadOf`, `HTTP_PROXY`/`HTTPS_PROXY` pointing to `agentgateway`, remove CA env vars and `egress-proxy-ca-public`; Downward API + `x-bf-lh-sandbox-id` / `x-bf-lh-sandbox-template` headers are already applied).
   - Remove `components/egress-proxy` and update `tests/policies/agent_sandbox.rego` to enforce `agentgateway` and `credential-broker` hardening and NetworkPolicy isolation.
 
-### Phase 3: TUI Runtime + PTY Supervisor + OSC 7501 / 7577
-- Verify OpenCode `2.5.0` OSC 7501 / 7577 emission (or build a minimal wrapper).
-- Implement the PTY supervisor (WebSocket relay, OSC 7501 status tracking, OSC 7577 HMAC verification + `argv` allowlist, idle-suspend hook).
-- Migrate `opencode-persistent` PVC layout to persist both `/workspace` and `/home/opencode` via `subPath`.
-- Switch `sandbox-control` client interface to TUI WebSocket attachment through `sandbox-router` and retire `opencode-server-auth`.
+### Phase 3: Web-Only `pi` TUI Runtime + PTY Supervisor + OSC 7501 / 7577
+- Implement `cmd/pty-supervisor` and `internal/ptysupervisor` in `nakatanakatana/mytools` (WebSocket PTY relay + scrollback ring buffer, embedded xterm.js Web terminal, OSC 7501 status tracking + `/status`, OSC 7577 SHA-256 verification + `argv` allowlist + `resume.json` persistence).
+- Build and publish `ghcr.io/nakatanakatana/pi-sandbox` (Node.js LTS + `@earendil-works/pi-coding-agent` + `pty-supervisor` + bundled xterm.js static assets).
+- Simplify `sandbox-control` to Web-only access (retire `sshgw`, `Service/sandbox-control-ssh`, and `pods/exec`), display OSC 7501 status badges in the dashboard, and enable automatic idle suspend for persistent sandboxes (`IDLE_SUSPEND_AFTER=30m`, suppressed while `state=working`).
+- Migrate `components/opencode-sandbox/` to `components/pi-sandbox/` (`pi-ephemeral`, `pi-ephemeral-pool`, `pi-persistent` with `subPath` PVC for `/workspace` and `/home/pi`, `pi-config` with `models.json`/`mcp.json`/`gitconfig`), and retire `opencode-server-auth`.
 
 ### Phase 4: Per-Sandbox Workload Identity (Future)
 - Introduce per-sandbox OIDC/SPIFFE identity tokens carrying `sandbox_id`, `owner`, and `profile` claims.

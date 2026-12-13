@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pi-config
+  namespace: sandbox
+data:
+  gitconfig: |
+    [url "http://agentgateway.proxy.svc.cluster.local:3000/github/"]
+      insteadOf = https://github.com/
+  models.json: |
+    {
+      "providers": {
+        "bifrost": {
+          "baseUrl": "http://bifrost.proxy.svc.cluster.local:8080/v1",
+          "api": "openai-completions",
+          "apiKey": "unused-proxied-by-bifrost",
+          "headers": {
+            "x-bf-lh-sandbox-id": "$SANDBOX_ID",
+            "x-bf-lh-sandbox-template": "$SANDBOX_TEMPLATE"
+          },
+          "models": [
+            {
+              "id": "deepseek-v4.1-flash",
+              "name": "deepseek-v4.1-flash"
+            },
+            {
+              "id": "glm-5.3-flash",
+              "name": "glm-5.3-flash"
+            },
+            {
+              "id": "hy4-flash-free",
+              "name": "hy4-flash-free"
+            },
+            {
+              "id": "deepseek-v4.1-flash-free",
+              "name": "deepseek-v4.1-flash-free"
+            },
+            {
+              "id": "strata/qwen4-35b-a3b-gsq-rco-iq3_xxs",
+              "name": "Qwen4-35B-A3B GSQ-RCO IQ3_XXS (Strata)"
+            }
+          ]
+        }
+      }
+    }
+  mcp.json: |
+    {
+      "mcpServers": {
+        "github": {
+          "transport": "streamable-http",
+          "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/github"
+        },
+        "grafana": {
+          "transport": "streamable-http",
+          "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/grafana"
+        },
+        "gcp": {
+          "transport": "streamable-http",
+          "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/gcp"
+        },
+        "slack": {
+          "transport": "streamable-http",
+          "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/slack"
+        }
+      }
+    }
+  settings.json: |
+    {
+      "defaultProvider": "bifrost",
+      "defaultModel": "deepseek-v4.1-flash"
+    }
