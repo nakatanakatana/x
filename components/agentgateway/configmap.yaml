@@ -52,7 +52,7 @@ data:
                       targets:
                         - name: grafana
                           mcp:
-                            host: http://grafana-mcp.proxy.svc.cluster.local:8000/mcp
+                            host: http://grafana-mcp.proxy.svc.cluster.local/
               - name: gcp-mcp
                 matches:
                   - path:
