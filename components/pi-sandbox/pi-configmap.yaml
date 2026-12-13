@@ -16,7 +16,12 @@ data:
           "apiKey": "unused-proxied-by-bifrost",
           "headers": {
             "x-bf-lh-sandbox-id": "$SANDBOX_ID",
-            "x-bf-lh-sandbox-template": "$SANDBOX_TEMPLATE"
+            "x-bf-lh-sandbox-template": "$SANDBOX_TEMPLATE",
+            "x-opencode-session": "$SANDBOX_ID"
+          },
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsStore": false
           },
           "models": [
             {
