@@ -27,7 +27,7 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - 'size(extauthz.github_allowed_tools) == 0 || mcp.tool.name in extauthz.github_allowed_tools'
+                      - '!has(extauthz.github_allowed_tools) || extauthz.github_allowed_tools == null || size(extauthz.github_allowed_tools) == 0 || mcp.tool.name in extauthz.github_allowed_tools'
                 backends:
                   - mcp:
                       targets:
@@ -46,7 +46,7 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - 'size(extauthz.grafana_allowed_tools) == 0 || mcp.tool.name in extauthz.grafana_allowed_tools'
+                      - '!has(extauthz.grafana_allowed_tools) || extauthz.grafana_allowed_tools == null || size(extauthz.grafana_allowed_tools) == 0 || mcp.tool.name in extauthz.grafana_allowed_tools'
                 backends:
                   - mcp:
                       targets:
@@ -65,7 +65,7 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - 'size(extauthz.gcp_allowed_tools) == 0 || mcp.tool.name in extauthz.gcp_allowed_tools'
+                      - '!has(extauthz.gcp_allowed_tools) || extauthz.gcp_allowed_tools == null || size(extauthz.gcp_allowed_tools) == 0 || mcp.tool.name in extauthz.gcp_allowed_tools'
                 backends:
                   - mcp:
                       targets:
@@ -84,7 +84,7 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - 'size(extauthz.slack_allowed_tools) == 0 || mcp.tool.name in extauthz.slack_allowed_tools'
+                      - '!has(extauthz.slack_allowed_tools) || extauthz.slack_allowed_tools == null || size(extauthz.slack_allowed_tools) == 0 || mcp.tool.name in extauthz.slack_allowed_tools'
                 backends:
                   - mcp:
                       targets:
