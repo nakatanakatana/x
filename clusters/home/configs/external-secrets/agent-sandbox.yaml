@@ -69,3 +69,9 @@ spec:
     - secretKey: ROUTER_SCOPED_TOKEN_PRIVATE_KEY
       remoteRef:
         key: agent-sandbox/ROUTER_SCOPED_TOKEN_PRIVATE_KEY
+    - secretKey: SLACK_CLIENT_ID
+      remoteRef:
+        key: agent-sandbox/SLACK_CLIENT_ID
+    - secretKey: SLACK_CLIENT_SECRET
+      remoteRef:
+        key: agent-sandbox/SLACK_CLIENT_SECRET

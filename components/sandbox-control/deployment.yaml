@@ -37,7 +37,7 @@ spec:
                       - slow
       containers:
         - name: sandbox-control
-          image: ghcr.io/nakatanakatana/sandbox-control:0.18.5@sha256:d76496e4acf990d13622c7c9b90274594990a4e289cf74114de7460c8ebf49d1
+          image: ghcr.io/nakatanakatana/sandbox-control:0.18.6@sha256:6034649d1922f781388e876c670599cb64a23ae1813544ec833f99657ce2e25a
           ports:
             - name: http
               containerPort: 8080
@@ -64,6 +64,16 @@ spec:
                 secretKeyRef:
                   name: sandbox-control-secret
                   key: GITHUB_APP_CLIENT_ID
+            - name: SLACK_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: sandbox-control-secret
+                  key: SLACK_CLIENT_ID
+            - name: SLACK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: sandbox-control-secret
+                  key: SLACK_CLIENT_SECRET
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
