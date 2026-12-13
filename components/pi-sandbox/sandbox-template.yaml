@@ -55,7 +55,7 @@ spec:
             - name: GIT_CONFIG_GLOBAL
               value: "/etc/pi/gitconfig"
             - name: PTY_SUPERVISOR_IDLE_THRESHOLD
-              value: "30m"
+              value: "5m"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
