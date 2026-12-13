@@ -34,6 +34,8 @@ spec:
                 fromHost:
                   - from: strata/strata
                     to: proxy/strata
+                  - from: monitoring/grafana-mcp-agent
+                    to: proxy/grafana-mcp
             policies:
               resourceQuota:
                 quota:

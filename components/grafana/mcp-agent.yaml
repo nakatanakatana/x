@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana-mcp-agent
+  namespace: monitoring
+  labels:
+    app: grafana-mcp-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana-mcp-agent
+  template:
+    metadata:
+      labels:
+        app: grafana-mcp-agent
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: network
+                    operator: NotIn
+                    values:
+                      - slow
+      containers:
+        - name: mcp-grafana
+          image: grafana/mcp-grafana:2.6.0@sha256:5584c32ab27830bc67e84b78644deb8c1599e2d94bc7f845a085d275f95fd701
+          args:
+            - -t
+            - streamable-http
+            - -address
+            - 0.0.0.0:8000
+            - --endpoint-path=/
+            - --allowed-hosts=*
+            - --disable-write
+            - --disable-incident
+            - --disable-oncall
+            - --disable-pyroscope
+            - --disable-asserts
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: GRAFANA_URL
+              value: http://grafana.monitoring.svc.cluster.local
+            - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: grafana-mcp-agent
+                  key: GRAFANA_SERVICE_ACCOUNT_TOKEN
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-mcp-agent
+  namespace: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app: grafana-mcp-agent
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8000
