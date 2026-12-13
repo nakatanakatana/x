@@ -34,21 +34,18 @@ spec:
                       - slow
       containers:
         - name: sandbox-control
-          image: ghcr.io/nakatanakatana/sandbox-control:0.18.2@sha256:60d85b59c3321d59e01c1a3cfeaf76998976fd91e6580fbee1f2cb1eb0072923
+          image: ghcr.io/nakatanakatana/sandbox-control:0.18.3@sha256:e5a910a4aab8a3b2453fdfdb2fd2e2c2c838a6544a96c8bc83bdb049af0b39d3
           ports:
             - name: http
               containerPort: 8080
               protocol: TCP
-            - name: ssh
-              containerPort: 2222
-              protocol: TCP
           env:
-            - name: SSH_GITHUB_USERS
-              value: "nakatanakatana"
-            - name: SSH_OWNER
-              value: "nakatanakatana"
             - name: DISABLE_POD_EXEC
               value: "true"
+            - name: IDLE_SUSPEND_ENABLED
+              value: "true"
+            - name: IDLE_SUSPEND_INTERVAL
+              value: "1m"
             - name: CREDENTIAL_BROKER_ADMIN_URL
               value: "http://credential-broker.proxy.svc.cluster.local:9002"
             - name: SANDBOX_ROUTER_SCOPED_TOKEN_PRIVATE_KEY_PATH

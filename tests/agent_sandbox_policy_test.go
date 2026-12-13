@@ -87,7 +87,7 @@ func TestAgentSandboxPolicies(t *testing.T) {
 				Source: "tests/agent-sandbox/sandbox-template.yaml",
 				Document: validSandboxTemplateDocument(func(podSpec map[string]any) {
 					container := podSpec["containers"].([]any)[0].(map[string]any)
-					container["image"] = "ghcr.io/anomalyco/opencode:2.3.2"
+					container["image"] = "ghcr.io/nakatanakatana/pi-sandbox:0.18.3"
 				}),
 			}},
 		},
@@ -511,7 +511,7 @@ func TestAgentSandboxPolicies(t *testing.T) {
 						"apiVersion": "extensions.agents.x-k8s.io/v1beta1",
 						"kind":       "SandboxWarmPool",
 						"metadata": map[string]any{
-							"name":      "opencode-ephemeral-pool",
+							"name":      "pi-ephemeral-pool",
 							"namespace": "sandbox",
 						},
 						"spec": map[string]any{
@@ -702,7 +702,7 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			},
 		},
 		{
-			name:       "rejects SandboxTemplate/opencode-persistent missing rook-ceph-block volumeClaimTemplates",
+			name:       "rejects SandboxTemplate/pi-persistent missing rook-ceph-block volumeClaimTemplates",
 			policyName: "sandbox-persistent-template-must-use-ceph-block",
 			resources: []PolicyResource{
 				{
@@ -714,7 +714,7 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			},
 		},
 		{
-			name:       "rejects SandboxTemplate/opencode-persistent with non-rook-ceph-block storageClassName",
+			name:       "rejects SandboxTemplate/pi-persistent with non-rook-ceph-block storageClassName",
 			policyName: "sandbox-persistent-template-must-use-ceph-block",
 			resources: []PolicyResource{
 				{
@@ -728,7 +728,7 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			},
 		},
 		{
-			name:       "rejects SandboxTemplate/opencode-persistent without ReadWriteOnce access mode",
+			name:       "rejects SandboxTemplate/pi-persistent without ReadWriteOnce access mode",
 			policyName: "sandbox-persistent-template-must-use-ceph-block",
 			resources: []PolicyResource{
 				{
@@ -764,19 +764,8 @@ func validSandboxTemplateDocument(mutatePodSpec func(map[string]any)) map[string
 		},
 		"containers": []any{
 			map[string]any{
-				"name":  "opencode",
-				"image": "ghcr.io/anomalyco/opencode:2.3.2@sha256:be07cc4afd6d668d91b77accf1bc4338c87b39fbacc0a61666eb003781015f5a",
-				"env": []any{
-					map[string]any{
-						"name": "OPENCODE_SERVER_PASSWORD",
-						"valueFrom": map[string]any{
-							"secretKeyRef": map[string]any{
-								"name": "opencode-server-auth",
-								"key":  "OPENCODE_SERVER_PASSWORD",
-							},
-						},
-					},
-				},
+				"name":  "pi",
+				"image": "ghcr.io/nakatanakatana/pi-sandbox:0.18.3@sha256:3934aa8ad28001a5882cd25903520c6c4a8784637cecde0ddaca235e5a5d4943",
 				"securityContext": map[string]any{
 					"allowPrivilegeEscalation": false,
 					"capabilities": map[string]any{
@@ -793,7 +782,7 @@ func validSandboxTemplateDocument(mutatePodSpec func(map[string]any)) map[string
 		"apiVersion": "extensions.agents.x-k8s.io/v1beta1",
 		"kind":       "SandboxTemplate",
 		"metadata": map[string]any{
-			"name":      "opencode-ephemeral",
+			"name":      "pi-ephemeral",
 			"namespace": "sandbox",
 		},
 		"spec": map[string]any{
@@ -806,7 +795,7 @@ func validSandboxTemplateDocument(mutatePodSpec func(map[string]any)) map[string
 
 func validPersistentSandboxTemplateDocument(mutateSpec func(map[string]any)) map[string]any {
 	doc := validSandboxTemplateDocument(nil)
-	doc["metadata"].(map[string]any)["name"] = "opencode-persistent"
+	doc["metadata"].(map[string]any)["name"] = "pi-persistent"
 	spec := doc["spec"].(map[string]any)
 	spec["volumeClaimTemplates"] = []any{
 		map[string]any{

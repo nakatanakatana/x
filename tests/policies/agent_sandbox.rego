@@ -542,7 +542,7 @@ violations contains violation if {
 		"policy": "sandbox-persistent-template-must-use-ceph-block",
 		"resource": resource_ref(resource.document),
 		"path": "spec.volumeClaimTemplates",
-		"message": "SandboxTemplate/opencode-persistent must define a workspace volumeClaimTemplate with storageClassName rook-ceph-block and ReadWriteOnce access mode",
+		"message": "SandboxTemplate/pi-persistent must define a workspace volumeClaimTemplate with storageClassName rook-ceph-block and ReadWriteOnce access mode",
 	}
 }
 
@@ -736,7 +736,7 @@ sandbox_control_role(document) if {
 sandbox_persistent_template(document) if {
 	sandbox_template(document)
 	resource_namespace(document) == "sandbox"
-	resource_name(document) == "opencode-persistent"
+	resource_name(document) == "pi-persistent"
 }
 
 sandbox_persistent_template_has_ceph_workspace_vct(document) if {

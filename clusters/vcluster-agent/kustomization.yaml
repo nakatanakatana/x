@@ -7,5 +7,5 @@ components:
   - ../../components/agentgateway
   - ../../components/bifrost
   - ../../components/credential-broker
-  - ../../components/opencode-sandbox
+  - ../../components/pi-sandbox
   - ../../components/sandbox-control

@@ -1,15 +1,15 @@
 apiVersion: extensions.agents.x-k8s.io/v1beta1
 kind: SandboxTemplate
 metadata:
-  name: opencode-persistent
+  name: pi-persistent
   namespace: sandbox
 spec:
   networkPolicyManagement: Unmanaged
   podTemplate:
     metadata:
       labels:
-        app.kubernetes.io/name: opencode-sandbox
-        sandbox.nakatanakatana.app/template: opencode-persistent
+        app.kubernetes.io/name: pi-sandbox
+        sandbox.nakatanakatana.app/template: pi-persistent
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -29,22 +29,15 @@ spec:
                     values:
                       - slow
       containers:
-        - name: opencode
-          image: ghcr.io/anomalyco/opencode:2.5.1@sha256:74533198ef795e10c1c9ba5379cf3df6c4ca7368574560c5cddfb0d926803f7e
-          command:
-            - opencode
-            - serve
-            - --hostname
-            - 0.0.0.0
-            - --port
-            - "4096"
+        - name: pi
+          image: ghcr.io/nakatanakatana/pi-sandbox:0.18.3@sha256:3934aa8ad28001a5882cd25903520c6c4a8784637cecde0ddaca235e5a5d4943
           workingDir: /workspace
           ports:
             - name: http
               containerPort: 4096
           env:
             - name: HOME
-              value: "/home/opencode"
+              value: "/home/pi"
             - name: SANDBOX_ID
               valueFrom:
                 fieldRef:
@@ -60,14 +53,9 @@ spec:
             - name: NO_PROXY
               value: "localhost,127.0.0.1,.svc,.cluster.local"
             - name: GIT_CONFIG_GLOBAL
-              value: "/etc/opencode/gitconfig"
-            - name: OPENCODE_CONFIG
-              value: "/etc/opencode/opencode.json"
-            - name: OPENCODE_SERVER_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: opencode-server-auth
-                  key: OPENCODE_SERVER_PASSWORD
+              value: "/etc/pi/gitconfig"
+            - name: PTY_SUPERVISOR_IDLE_THRESHOLD
+              value: "30m"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -81,34 +69,35 @@ spec:
               cpu: 4
               memory: 8Gi
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /readyz
               port: http
-            initialDelaySeconds: 5
+            initialDelaySeconds: 3
             periodSeconds: 10
             timeoutSeconds: 2
             failureThreshold: 3
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: http
-            initialDelaySeconds: 15
+            initialDelaySeconds: 10
             periodSeconds: 20
             timeoutSeconds: 2
             failureThreshold: 3
           volumeMounts:
             - name: workspace
               mountPath: /workspace
-            - name: home
-              mountPath: /home/opencode
-            - name: opencode-config
-              mountPath: /etc/opencode
+              subPath: workspace
+            - name: workspace
+              mountPath: /home/pi
+              subPath: home
+            - name: pi-config
+              mountPath: /etc/pi
               readOnly: true
       volumes:
-        - name: home
-          emptyDir:
-            sizeLimit: 2Gi
-        - name: opencode-config
+        - name: pi-config
           configMap:
-            name: opencode-config
+            name: pi-config
   volumeClaimTemplates:
     - metadata:
         name: workspace

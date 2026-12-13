@@ -17,7 +17,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: opencode-sandbox
+      app.kubernetes.io/name: pi-sandbox
   policyTypes:
     - Ingress
   ingress:
@@ -38,7 +38,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: opencode-sandbox
+      app.kubernetes.io/name: pi-sandbox
   policyTypes:
     - Egress
   egress:

@@ -52,24 +52,6 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: opencode-server-auth
-  namespace: agent
-spec:
-  refreshInterval: 13h51m
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: 1password-sdk
-  target:
-    name: opencode-server-auth
-    creationPolicy: Owner
-  data:
-    - secretKey: OPENCODE_SERVER_PASSWORD
-      remoteRef:
-        key: agent-sandbox/OPENCODE_SERVER_PASSWORD
----
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
   name: sandbox-control-secret
   namespace: agent
 spec:
