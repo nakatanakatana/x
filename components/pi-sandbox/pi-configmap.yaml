@@ -74,3 +74,41 @@ data:
       "defaultProvider": "bifrost",
       "defaultModel": "deepseek-v4.1-flash"
     }
+  AGENTS.md: |
+    # Sandbox Agent Guidelines
+
+    - Work inside `/workspace` and keep changes scoped to the user's request.
+    - Prefer running focused tests and verification commands before reporting completion.
+    - Never store long-lived credentials on disk; rely on the configured MCP servers and git proxy.
+  preset-infra-ops.md: |
+    # Preset: Infrastructure & Cluster Operations
+
+    - Inspect cluster state and observability metrics (Grafana MCP) before proposing changes.
+    - Summarize blast radius and rollback steps before mutating manifests or cluster resources.
+  preset-code-review.md: |
+    # Preset: Code Review
+
+    - Focus on correctness, security boundaries, error handling, and test coverage.
+    - Cite exact file paths and line numbers for every finding.
+  skill-k8s-debug.md: |
+    ---
+    name: k8s-debug
+    description: Structured Kubernetes and observability troubleshooting workflow using read-only checks and Grafana MCP.
+    ---
+
+    # Kubernetes Debugging Skill
+
+    1. Gather pod status, events, and recent logs before proposing fixes.
+    2. Cross-check metrics and logs via the Grafana MCP server when available.
+    3. Verify root cause and propose minimal, GitOps-friendly manifest changes.
+  skill-git-review.md: |
+    ---
+    name: git-review
+    description: Structured pull request and diff review checklist focusing on regressions, security, and maintainability.
+    ---
+
+    # Git Review Skill
+
+    1. Review the full diff and linked tests before commenting.
+    2. Separate blocking issues (bugs, security, data loss) from optional suggestions.
+    3. Provide concrete, minimal fix examples for each blocking issue.
