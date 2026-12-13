@@ -21,7 +21,7 @@ data:
                     host: credential-broker.proxy.svc.cluster.local:9001
                     protocol:
                       grpc: {}
-                    failureMode: failClosed
+                    failureMode: deny
                   mcpAuthorization:
                     rules:
                       - 'size(extauthz.github_allowed_tools) == 0 || mcp.tool.name in extauthz.github_allowed_tools'
@@ -40,7 +40,7 @@ data:
                     host: credential-broker.proxy.svc.cluster.local:9001
                     protocol:
                       grpc: {}
-                    failureMode: failClosed
+                    failureMode: deny
                   mcpAuthorization:
                     rules:
                       - 'size(extauthz.grafana_allowed_tools) == 0 || mcp.tool.name in extauthz.grafana_allowed_tools'
@@ -59,7 +59,7 @@ data:
                     host: credential-broker.proxy.svc.cluster.local:9001
                     protocol:
                       grpc: {}
-                    failureMode: failClosed
+                    failureMode: deny
                   mcpAuthorization:
                     rules:
                       - 'size(extauthz.gcp_allowed_tools) == 0 || mcp.tool.name in extauthz.gcp_allowed_tools'
@@ -78,7 +78,7 @@ data:
                     host: credential-broker.proxy.svc.cluster.local:9001
                     protocol:
                       grpc: {}
-                    failureMode: failClosed
+                    failureMode: deny
                   mcpAuthorization:
                     rules:
                       - 'size(extauthz.slack_allowed_tools) == 0 || mcp.tool.name in extauthz.slack_allowed_tools'
@@ -97,7 +97,7 @@ data:
                     host: credential-broker.proxy.svc.cluster.local:9001
                     protocol:
                       grpc: {}
-                    failureMode: failClosed
+                    failureMode: deny
                   urlRewrite:
                     path:
                       prefix: /
@@ -114,7 +114,7 @@ data:
                     host: credential-broker.proxy.svc.cluster.local:9001
                     protocol:
                       grpc: {}
-                    failureMode: failClosed
+                    failureMode: deny
                   urlRewrite:
                     path:
                       prefix: /
