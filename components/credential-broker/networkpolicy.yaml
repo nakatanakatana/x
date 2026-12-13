@@ -1,26 +1,32 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: egress-proxy-ingress
+  name: credential-broker-ingress
   namespace: proxy
 spec:
   podSelector:
     matchLabels:
-      app: egress-proxy
+      app: credential-broker
   policyTypes:
     - Ingress
   ingress:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: sandbox
+              kubernetes.io/metadata.name: proxy
+          podSelector:
+            matchLabels:
+              app: agentgateway
       ports:
         - protocol: TCP
-          port: 3128
+          port: 9001
     - from:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: agent-sandbox-system
+          podSelector:
+            matchLabels:
+              app: sandbox-control
       ports:
         - protocol: TCP
-          port: 3129
+          port: 9002

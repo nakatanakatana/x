@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: credential-broker
+  namespace: proxy
+  labels:
+    app: credential-broker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: credential-broker
+  template:
+    metadata:
+      labels:
+        app: credential-broker
+    spec:
+      serviceAccountName: credential-broker
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: network
+                    operator: NotIn
+                    values:
+                      - slow
+      containers:
+        - name: credential-broker
+          image: ghcr.io/nakatanakatana/credential-broker:0.18.1@sha256:edd898f6f9348fc7c3128f5bd1ff4180fe144102f0820b649a02b7b60cff5b92
+          ports:
+            - name: grpc
+              containerPort: 9001
+              protocol: TCP
+            - name: admin
+              containerPort: 9002
+              protocol: TCP
+          env:
+            - name: CREDENTIAL_BROKER_DB_PATH
+              value: "/var/lib/credential-broker/broker.db"
+            - name: CREDENTIAL_BROKER_NAMESPACE
+              value: "sandbox"
+            - name: CREDENTIAL_BROKER_KEK_FILE
+              value: "/run/secrets/credential-broker/KEK"
+            - name: GITHUB_APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-secret
+                  key: GITHUB_APP_ID
+            - name: GITHUB_APP_INSTALLATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-secret
+                  key: GITHUB_APP_INSTALLATION_ID
+            - name: GITHUB_APP_PRIVATE_KEY_PATH
+              value: "/run/secrets/credential-broker/GITHUB_APP_PRIVATE_KEY"
+            - name: SLACK_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-secret
+                  key: SLACK_CLIENT_ID
+            - name: SLACK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-secret
+                  key: SLACK_CLIENT_SECRET
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: admin
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: admin
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/credential-broker
+            - name: secrets
+              mountPath: /run/secrets/credential-broker
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: credential-broker-data
+        - name: secrets
+          secret:
+            secretName: credential-broker-secret
+            defaultMode: 0440
+            items:
+              - key: KEK
+                path: KEK
+              - key: GITHUB_APP_PRIVATE_KEY
+                path: GITHUB_APP_PRIVATE_KEY

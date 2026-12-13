@@ -4,6 +4,9 @@ metadata:
   name: opencode-config
   namespace: sandbox
 data:
+  gitconfig: |
+    [url "http://agentgateway.proxy.svc.cluster.local:3000/github/"]
+      insteadOf = https://github.com/
   opencode.json: |
     {
       "$schema": "https://opencode.ai/config.json",
@@ -15,7 +18,11 @@ data:
           "name": "Bifrost (llm-proxy)",
           "options": {
             "baseURL": "http://bifrost.proxy.svc.cluster.local:8080/v1",
-            "apiKey": "unused-proxied-by-bifrost"
+            "apiKey": "unused-proxied-by-bifrost",
+            "headers": {
+              "x-bf-lh-sandbox-id": "{env:SANDBOX_ID}",
+              "x-bf-lh-sandbox-template": "{env:SANDBOX_TEMPLATE}"
+            }
           },
           "models": {
             "deepseek-v4.1-flash": {

@@ -34,6 +34,8 @@ spec:
                 fromHost:
                   - from: strata/strata
                     to: proxy/strata
+                  - from: monitoring/grafana-mcp-agent
+                    to: proxy/grafana-mcp
             policies:
               resourceQuota:
                 quota:
@@ -58,7 +60,7 @@ spec:
                   mappings:
                     byName:
                       "agent/bifrost-secret": "proxy/bifrost-secret"
-                      "agent/egress-proxy-secret": "proxy/egress-proxy-secret"
-                      "agent/egress-proxy-ca-public": "sandbox/egress-proxy-ca-public"
+                      "agent/credential-broker-secret": "proxy/credential-broker-secret"
                       "agent/opencode-server-auth": "sandbox/opencode-server-auth"
                       "agent/sandbox-control-secret": "agent-sandbox-system/sandbox-control-secret"
+                      "agent/sandbox-router-verification-keys": "agent-sandbox-system/sandbox-router-verification-keys"

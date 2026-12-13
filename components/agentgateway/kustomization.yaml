@@ -3,5 +3,5 @@ kind: Component
 resources:
   - configmap.yaml
   - deployment.yaml
-  - networkpolicy.yaml
   - service.yaml
+  - networkpolicy.yaml

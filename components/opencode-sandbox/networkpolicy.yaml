@@ -80,7 +80,9 @@ spec:
               kubernetes.io/metadata.name: proxy
           podSelector:
             matchLabels:
-              app: egress-proxy
+              app: agentgateway
       ports:
+        - protocol: TCP
+          port: 3000
         - protocol: TCP
           port: 3128

@@ -4,7 +4,8 @@ resources:
   - namespace.yaml
   - ingress.yaml
 components:
+  - ../../components/agentgateway
   - ../../components/bifrost
-  - ../../components/egress-proxy
+  - ../../components/credential-broker
   - ../../components/opencode-sandbox
   - ../../components/sandbox-control

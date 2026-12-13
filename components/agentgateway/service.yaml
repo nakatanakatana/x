@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: agentgateway
+  namespace: proxy
+  labels:
+    app: agentgateway
+spec:
+  type: ClusterIP
+  selector:
+    app: agentgateway
+  ports:
+    - name: gateway
+      port: 3000
+      targetPort: gateway
+      protocol: TCP
+    - name: connect
+      port: 3128
+      targetPort: connect
+      protocol: TCP

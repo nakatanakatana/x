@@ -22,3 +22,29 @@ patches:
         value:
           port: 1053
           protocol: TCP
+  - target:
+      kind: Deployment
+      name: sandbox-router
+      namespace: agent-sandbox-system
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --authz-mode=scoped-token
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --authz-scoped-token-verification-keys-file=/etc/sandbox-router/verification-keys.json
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: verification-keys
+          mountPath: /etc/sandbox-router
+          readOnly: true
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: verification-keys
+          secret:
+            secretName: sandbox-router-verification-keys
+            items:
+              - key: verification-keys.json
+                path: verification-keys.json

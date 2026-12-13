@@ -170,7 +170,11 @@ common_policy_scope if {
 	not object.get(context, "skipCommonPoliciesForMixedRender", false)
 }
 
-credential_env_name(name) if regex.match("(^|_)(SECRET|TOKEN|PASSWORD|ACCESS_KEY|ACCESSKEY|PRIVATE_KEY)($|_)", name)
+credential_env_name(name) if {
+	regex.match("(^|_)(SECRET|TOKEN|PASSWORD|ACCESS_KEY|ACCESSKEY|PRIVATE_KEY)($|_)", name)
+	not endswith(name, "_PATH")
+	not endswith(name, "_FILE")
+}
 credential_env_name(name) if name == "RCLONE_AUTH_KEY"
 
 credential_uses_secret_key_ref(env) if {

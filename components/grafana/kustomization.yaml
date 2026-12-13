@@ -5,6 +5,7 @@ resources:
   - release.yaml
   - ingress.yaml
   - mcp.yaml
+  - mcp-agent.yaml
 configMapGenerator:
   - name: grafana-values
     files:

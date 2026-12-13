@@ -1,0 +1,148 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentgateway-config
+  namespace: proxy
+data:
+  config.yaml: |
+    # yaml-language-server: $schema=https://agentgateway.dev/schema/config
+    binds:
+      - port: 3000
+        listeners:
+          - name: gateway
+            protocol: HTTP
+            routes:
+              - name: github-mcp
+                matches:
+                  - path:
+                      pathPrefix: /mcp/github
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: failClosed
+                  mcpAuthorization:
+                    rules:
+                      - 'size(extauthz.github_allowed_tools) == 0 || mcp.tool.name in extauthz.github_allowed_tools'
+                backends:
+                  - mcp:
+                      targets:
+                        - name: github
+                          mcp:
+                            host: https://api.githubcopilot.com/mcp/
+              - name: grafana-mcp
+                matches:
+                  - path:
+                      pathPrefix: /mcp/grafana
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: failClosed
+                  mcpAuthorization:
+                    rules:
+                      - 'size(extauthz.grafana_allowed_tools) == 0 || mcp.tool.name in extauthz.grafana_allowed_tools'
+                backends:
+                  - mcp:
+                      targets:
+                        - name: grafana
+                          mcp:
+                            host: http://grafana-mcp.proxy.svc.cluster.local:8000/mcp
+              - name: gcp-mcp
+                matches:
+                  - path:
+                      pathPrefix: /mcp/gcp
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: failClosed
+                  mcpAuthorization:
+                    rules:
+                      - 'size(extauthz.gcp_allowed_tools) == 0 || mcp.tool.name in extauthz.gcp_allowed_tools'
+                backends:
+                  - mcp:
+                      targets:
+                        - name: gcp-logging
+                          mcp:
+                            host: https://logging.googleapis.com/mcp
+              - name: slack-mcp
+                matches:
+                  - path:
+                      pathPrefix: /mcp/slack
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: failClosed
+                  mcpAuthorization:
+                    rules:
+                      - 'size(extauthz.slack_allowed_tools) == 0 || mcp.tool.name in extauthz.slack_allowed_tools'
+                backends:
+                  - mcp:
+                      targets:
+                        - name: slack
+                          mcp:
+                            host: https://mcp.slack.com/mcp
+              - name: github-git
+                matches:
+                  - path:
+                      pathPrefix: /github/
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: failClosed
+                  urlRewrite:
+                    path:
+                      prefix: /
+                backends:
+                  - host: github.com:443
+                    policies:
+                      backendTLS: {}
+              - name: github-api
+                matches:
+                  - path:
+                      pathPrefix: /github-api/
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: failClosed
+                  urlRewrite:
+                    path:
+                      prefix: /
+                backends:
+                  - host: api.github.com:443
+                    policies:
+                      backendTLS: {}
+      - port: 3128
+        listeners:
+          - name: connect-proxy
+            protocol: HTTP
+            policies:
+              frontendPolicies:
+                connect:
+                  mode: route
+            routes:
+              - name: package-registries-connect
+                hostnames:
+                  - proxy.golang.org
+                  - sum.golang.org
+                  - storage.googleapis.com
+                  - registry.npmjs.org
+                  - pypi.org
+                  - files.pythonhosted.org
+                  - crates.io
+                  - static.crates.io
+                  - index.crates.io
+                  - objects.githubusercontent.com
+                  - raw.githubusercontent.com
+                backends:
+                  - dynamic: {}

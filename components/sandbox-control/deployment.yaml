@@ -34,7 +34,7 @@ spec:
                       - slow
       containers:
         - name: sandbox-control
-          image: ghcr.io/nakatanakatana/sandbox-control:0.18.0@sha256:e5bc83f91c211a7608ec6d1769c86e6f75ae0988525df438efcf1172e7ea494e
+          image: ghcr.io/nakatanakatana/sandbox-control:0.18.1@sha256:e0b191961774a0fbabdb49f977b8b16ee14da4095e2f36c418ca3788837d19c0
           ports:
             - name: http
               containerPort: 8080
@@ -45,8 +45,14 @@ spec:
           env:
             - name: SSH_GITHUB_USERS
               value: "nakatanakatana"
-            - name: EGRESS_PROXY_ADMIN_URL
-              value: "http://egress-proxy-admin.proxy.svc.cluster.local:3129"
+            - name: SSH_OWNER
+              value: "nakatanakatana"
+            - name: DISABLE_POD_EXEC
+              value: "true"
+            - name: CREDENTIAL_BROKER_ADMIN_URL
+              value: "http://credential-broker.proxy.svc.cluster.local:9002"
+            - name: SANDBOX_ROUTER_SCOPED_TOKEN_PRIVATE_KEY_PATH
+              value: "/etc/sandbox-control/router-signing.key"
             - name: GITHUB_APP_CLIENT_ID
               valueFrom:
                 secretKeyRef:
@@ -77,3 +83,15 @@ spec:
             limits:
               cpu: 500m
               memory: 256Mi
+          volumeMounts:
+            - name: router-signing-key
+              mountPath: /etc/sandbox-control
+              readOnly: true
+      volumes:
+        - name: router-signing-key
+          secret:
+            secretName: sandbox-control-secret
+            defaultMode: 0440
+            items:
+              - key: ROUTER_SCOPED_TOKEN_PRIVATE_KEY
+                path: router-signing.key
