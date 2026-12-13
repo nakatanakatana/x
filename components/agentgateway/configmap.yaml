@@ -6,6 +6,9 @@ metadata:
 data:
   config.yaml: |
     # yaml-language-server: $schema=https://agentgateway.dev/schema/config
+    frontendPolicies:
+      connect:
+        mode: route
     binds:
       - port: 3000
         listeners:
@@ -126,10 +129,6 @@ data:
         listeners:
           - name: connect-proxy
             protocol: HTTP
-            policies:
-              frontendPolicies:
-                connect:
-                  mode: route
             routes:
               - name: package-registries-connect
                 hostnames:
