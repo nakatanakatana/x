@@ -7,6 +7,8 @@ metadata:
     app: sandbox-control
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: sandbox-control
@@ -34,7 +36,7 @@ spec:
                       - slow
       containers:
         - name: sandbox-control
-          image: ghcr.io/nakatanakatana/sandbox-control:0.18.4@sha256:092912a0e467705ff21ef33c2226c4922d8831085a223870aecaca228efc1a6c
+          image: ghcr.io/nakatanakatana/sandbox-control:0.18.5@sha256:d76496e4acf990d13622c7c9b90274594990a4e289cf74114de7460c8ebf49d1
           ports:
             - name: http
               containerPort: 8080
@@ -46,6 +48,12 @@ spec:
               value: "true"
             - name: IDLE_SUSPEND_INTERVAL
               value: "1m"
+            - name: PUSH_ENABLED
+              value: "true"
+            - name: PUSH_DATA_DIR
+              value: "/var/lib/sandbox-control"
+            - name: PUSH_POLL_INTERVAL
+              value: "10s"
             - name: CREDENTIAL_BROKER_ADMIN_URL
               value: "http://credential-broker.proxy.svc.cluster.local:9002"
             - name: SANDBOX_ROUTER_SCOPED_TOKEN_PRIVATE_KEY_PATH
@@ -84,6 +92,8 @@ spec:
             - name: router-signing-key
               mountPath: /etc/sandbox-control
               readOnly: true
+            - name: data
+              mountPath: /var/lib/sandbox-control
       volumes:
         - name: router-signing-key
           secret:
@@ -92,3 +102,6 @@ spec:
             items:
               - key: ROUTER_SCOPED_TOKEN_PRIVATE_KEY
                 path: router-signing.key
+        - name: data
+          persistentVolumeClaim:
+            claimName: sandbox-control-data
