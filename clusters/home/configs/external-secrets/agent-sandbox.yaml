@@ -1,7 +1,7 @@
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: egress-proxy-secret
+  name: credential-broker-secret
   namespace: agent
 spec:
   refreshInterval: 12h47m
@@ -9,9 +9,12 @@ spec:
     kind: ClusterSecretStore
     name: 1password-sdk
   target:
-    name: egress-proxy-secret
+    name: credential-broker-secret
     creationPolicy: Owner
   data:
+    - secretKey: KEK
+      remoteRef:
+        key: agent-sandbox/CREDENTIAL_BROKER_KEK
     - secretKey: GITHUB_APP_ID
       remoteRef:
         key: agent-sandbox/GITHUB_APP_ID
@@ -21,20 +24,11 @@ spec:
     - secretKey: GITHUB_APP_PRIVATE_KEY
       remoteRef:
         key: agent-sandbox/GITHUB_APP_PRIVATE_KEY
-    - secretKey: GITHUB_APP_CLIENT_ID
-      remoteRef:
-        key: agent-sandbox/GITHUB_APP_CLIENT_ID
-    - secretKey: PROXY_CA_CERT
-      remoteRef:
-        key: agent-sandbox/PROXY_CA_CERT
-    - secretKey: PROXY_CA_KEY
-      remoteRef:
-        key: agent-sandbox/PROXY_CA_KEY
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: egress-proxy-ca-public
+  name: sandbox-router-verification-keys
   namespace: agent
 spec:
   refreshInterval: 13h19m
@@ -42,12 +36,12 @@ spec:
     kind: ClusterSecretStore
     name: 1password-sdk
   target:
-    name: egress-proxy-ca-public
+    name: sandbox-router-verification-keys
     creationPolicy: Owner
   data:
-    - secretKey: ca.crt
+    - secretKey: verification-keys.json
       remoteRef:
-        key: agent-sandbox/PROXY_CA_CERT
+        key: agent-sandbox/ROUTER_SCOPED_TOKEN_VERIFICATION_KEYS
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -84,3 +78,6 @@ spec:
     - secretKey: GITHUB_APP_CLIENT_ID
       remoteRef:
         key: agent-sandbox/GITHUB_APP_CLIENT_ID
+    - secretKey: ROUTER_SCOPED_TOKEN_PRIVATE_KEY
+      remoteRef:
+        key: agent-sandbox/ROUTER_SCOPED_TOKEN_PRIVATE_KEY

@@ -133,8 +133,8 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			policyName: "sandbox-namespace-must-have-default-deny-networkpolicy",
 			resources: []PolicyResource{
 				{
-					Source:   "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, nil),
+					Source:   "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, nil),
 				},
 			},
 			context: policyContext("agent-sandbox"),
@@ -144,8 +144,8 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			policyName: "sandbox-namespace-must-have-default-deny-networkpolicy",
 			resources: []PolicyResource{
 				{
-					Source:   "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, nil),
+					Source:   "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, nil),
 				},
 				{
 					Source: "tests/agent-sandbox/network-policy.yaml",
@@ -166,45 +166,45 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects missing egress-proxy-ingress NetworkPolicy under agent-sandbox scope",
-			policyName: "egress-proxy-admin-must-be-isolated",
+			name:       "rejects missing agentgateway-ingress NetworkPolicy under agent-sandbox scope",
+			policyName: "agentgateway-admin-must-be-isolated",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source:   "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, nil),
+					Source:   "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, nil),
 				},
 			},
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects egress-proxy-ingress NetworkPolicy exposing port 3129 to sandbox namespace",
-			policyName: "egress-proxy-admin-must-be-isolated",
+			name:       "rejects agentgateway-ingress NetworkPolicy exposing port 15000 to sandbox namespace",
+			policyName: "agentgateway-admin-must-be-isolated",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source:   "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, nil),
+					Source:   "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, nil),
 				},
 				{
-					Source: "tests/agent-sandbox/egress-proxy-ingress.yaml",
+					Source: "tests/agent-sandbox/agentgateway-ingress.yaml",
 					Document: map[string]any{
 						"apiVersion": "networking.k8s.io/v1",
 						"kind":       "NetworkPolicy",
 						"metadata": map[string]any{
-							"name":      "egress-proxy-ingress",
+							"name":      "agentgateway-ingress",
 							"namespace": "proxy",
 						},
 						"spec": map[string]any{
 							"podSelector": map[string]any{
 								"matchLabels": map[string]any{
-									"app": "egress-proxy",
+									"app": "agentgateway",
 								},
 							},
 							"policyTypes": []any{"Ingress"},
@@ -222,7 +222,7 @@ func TestAgentSandboxPolicies(t *testing.T) {
 									"ports": []any{
 										map[string]any{
 											"protocol": "TCP",
-											"port":     3129,
+											"port":     15000,
 										},
 									},
 								},
@@ -234,30 +234,30 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects egress-proxy-ingress NetworkPolicy omitting ports for sandbox namespace",
-			policyName: "egress-proxy-admin-must-be-isolated",
+			name:       "rejects agentgateway-ingress NetworkPolicy omitting ports for sandbox namespace",
+			policyName: "agentgateway-admin-must-be-isolated",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source:   "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, nil),
+					Source:   "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, nil),
 				},
 				{
-					Source: "tests/agent-sandbox/egress-proxy-ingress.yaml",
+					Source: "tests/agent-sandbox/agentgateway-ingress.yaml",
 					Document: map[string]any{
 						"apiVersion": "networking.k8s.io/v1",
 						"kind":       "NetworkPolicy",
 						"metadata": map[string]any{
-							"name":      "egress-proxy-ingress",
+							"name":      "agentgateway-ingress",
 							"namespace": "proxy",
 						},
 						"spec": map[string]any{
 							"podSelector": map[string]any{
 								"matchLabels": map[string]any{
-									"app": "egress-proxy",
+									"app": "agentgateway",
 								},
 							},
 							"policyTypes": []any{"Ingress"},
@@ -281,8 +281,8 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects missing egress-proxy Deployment under agent-sandbox scope",
-			policyName: "egress-proxy-must-be-hardened",
+			name:       "rejects missing agentgateway Deployment under agent-sandbox scope",
+			policyName: "agentgateway-must-be-hardened",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
@@ -292,16 +292,16 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects egress-proxy Deployment without readOnlyRootFilesystem true",
-			policyName: "egress-proxy-must-be-hardened",
+			name:       "rejects agentgateway Deployment without readOnlyRootFilesystem true",
+			policyName: "agentgateway-must-be-hardened",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source: "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, func(container map[string]any) {
+					Source: "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, func(container map[string]any) {
 						secCtx := container["securityContext"].(map[string]any)
 						secCtx["readOnlyRootFilesystem"] = false
 					}),
@@ -310,16 +310,16 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects egress-proxy Deployment without automountServiceAccountToken false",
-			policyName: "egress-proxy-must-be-hardened",
+			name:       "rejects agentgateway Deployment without automountServiceAccountToken false",
+			policyName: "agentgateway-must-be-hardened",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source: "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(func(podSpec map[string]any) {
+					Source: "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(func(podSpec map[string]any) {
 						delete(podSpec, "automountServiceAccountToken")
 					}, nil),
 				},
@@ -327,16 +327,16 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects egress-proxy Deployment without runAsNonRoot true",
-			policyName: "egress-proxy-must-be-hardened",
+			name:       "rejects agentgateway Deployment without runAsNonRoot true",
+			policyName: "agentgateway-must-be-hardened",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source: "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(func(podSpec map[string]any) {
+					Source: "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(func(podSpec map[string]any) {
 						secCtx := podSpec["securityContext"].(map[string]any)
 						secCtx["runAsNonRoot"] = false
 					}, nil),
@@ -345,19 +345,146 @@ func TestAgentSandboxPolicies(t *testing.T) {
 			context: policyContext("agent-sandbox"),
 		},
 		{
-			name:       "rejects egress-proxy Deployment without allowPrivilegeEscalation false",
-			policyName: "egress-proxy-must-be-hardened",
+			name:       "rejects agentgateway Deployment without allowPrivilegeEscalation false",
+			policyName: "agentgateway-must-be-hardened",
 			resources: []PolicyResource{
 				{
 					Source:   "tests/agent-sandbox/network-policy.yaml",
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source: "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, func(container map[string]any) {
+					Source: "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, func(container map[string]any) {
 						secCtx := container["securityContext"].(map[string]any)
 						delete(secCtx, "allowPrivilegeEscalation")
 					}),
+				},
+			},
+			context: policyContext("agent-sandbox"),
+		},
+		{
+			name:       "rejects missing credential-broker Deployment under agent-sandbox scope",
+			policyName: "credential-broker-must-be-hardened",
+			resources: []PolicyResource{
+				{
+					Source:   "tests/agent-sandbox/network-policy.yaml",
+					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
+				},
+				{
+					Source:   "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, nil),
+				},
+			},
+			context: policyContext("agent-sandbox"),
+		},
+		{
+			name:       "rejects credential-broker Deployment without readOnlyRootFilesystem true",
+			policyName: "credential-broker-must-be-hardened",
+			resources: []PolicyResource{
+				{
+					Source: "tests/agent-sandbox/credential-broker.yaml",
+					Document: validCredentialBrokerDeploymentDocument(nil, func(container map[string]any) {
+						secCtx := container["securityContext"].(map[string]any)
+						secCtx["readOnlyRootFilesystem"] = false
+					}),
+				},
+			},
+			context: policyContext("agent-sandbox"),
+		},
+		{
+			name:       "rejects credential-broker-ingress exposing admin port 9002 to sandbox",
+			policyName: "credential-broker-must-be-isolated",
+			resources: []PolicyResource{
+				{
+					Source:   "tests/agent-sandbox/credential-broker.yaml",
+					Document: validCredentialBrokerDeploymentDocument(nil, nil),
+				},
+				{
+					Source: "tests/agent-sandbox/credential-broker-ingress.yaml",
+					Document: map[string]any{
+						"apiVersion": "networking.k8s.io/v1",
+						"kind":       "NetworkPolicy",
+						"metadata": map[string]any{
+							"name":      "credential-broker-ingress",
+							"namespace": "proxy",
+						},
+						"spec": map[string]any{
+							"podSelector": map[string]any{
+								"matchLabels": map[string]any{
+									"app": "credential-broker",
+								},
+							},
+							"policyTypes": []any{"Ingress"},
+							"ingress": []any{
+								map[string]any{
+									"from": []any{
+										map[string]any{
+											"namespaceSelector": map[string]any{
+												"matchLabels": map[string]any{
+													"kubernetes.io/metadata.name": "sandbox",
+												},
+											},
+										},
+									},
+									"ports": []any{
+										map[string]any{
+											"protocol": "TCP",
+											"port":     9002,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			context: policyContext("agent-sandbox"),
+		},
+		{
+			name:       "rejects credential-broker-ingress exposing extAuthz port 9001 to sandbox",
+			policyName: "credential-broker-must-be-isolated",
+			resources: []PolicyResource{
+				{
+					Source:   "tests/agent-sandbox/credential-broker.yaml",
+					Document: validCredentialBrokerDeploymentDocument(nil, nil),
+				},
+				{
+					Source: "tests/agent-sandbox/credential-broker-ingress.yaml",
+					Document: map[string]any{
+						"apiVersion": "networking.k8s.io/v1",
+						"kind":       "NetworkPolicy",
+						"metadata": map[string]any{
+							"name":      "credential-broker-ingress",
+							"namespace": "proxy",
+						},
+						"spec": map[string]any{
+							"podSelector": map[string]any{
+								"matchLabels": map[string]any{
+									"app": "credential-broker",
+								},
+							},
+							"policyTypes": []any{"Ingress"},
+							"ingress": []any{
+								map[string]any{
+									"from": []any{
+										map[string]any{
+											"namespaceSelector": map[string]any{
+												"matchLabels": map[string]any{
+													"kubernetes.io/metadata.name": "sandbox",
+												},
+											},
+										},
+									},
+									"ports": []any{
+										map[string]any{
+											"protocol": "TCP",
+											"port":     9001,
+										},
+									},
+								},
+							},
+						},
+					},
 				},
 			},
 			context: policyContext("agent-sandbox"),
@@ -371,8 +498,8 @@ func TestAgentSandboxPolicies(t *testing.T) {
 					Document: validSandboxDefaultDenyNetworkPolicyDocument(),
 				},
 				{
-					Source:   "tests/agent-sandbox/egress-proxy.yaml",
-					Document: validEgressProxyDeploymentDocument(nil, nil),
+					Source:   "tests/agent-sandbox/agentgateway.yaml",
+					Document: validAgentGatewayDeploymentDocument(nil, nil),
 				},
 				{
 					Source:   "tests/agent-sandbox/sandbox-template.yaml",
@@ -497,6 +624,30 @@ func TestAgentSandboxPolicies(t *testing.T) {
 								"apiGroups": []any{""},
 								"resources": []any{"configmaps"},
 								"verbs":     []any{"get"},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
+			name:       "rejects Role for sandbox-control granting pods/exec access",
+			policyName: "sandbox-control-rbac-must-be-namespace-scoped",
+			resources: []PolicyResource{
+				{
+					Source: "tests/agent-sandbox/role.yaml",
+					Document: map[string]any{
+						"apiVersion": "rbac.authorization.k8s.io/v1",
+						"kind":       "Role",
+						"metadata": map[string]any{
+							"name":      "sandbox-control",
+							"namespace": "sandbox",
+						},
+						"rules": []any{
+							map[string]any{
+								"apiGroups": []any{""},
+								"resources": []any{"pods/exec"},
+								"verbs":     []any{"create"},
 							},
 						},
 					},
@@ -694,10 +845,10 @@ func validSandboxDefaultDenyNetworkPolicyDocument() map[string]any {
 	}
 }
 
-func validEgressProxyDeploymentDocument(mutatePodSpec func(map[string]any), mutateContainer func(map[string]any)) map[string]any {
+func validAgentGatewayDeploymentDocument(mutatePodSpec func(map[string]any), mutateContainer func(map[string]any)) map[string]any {
 	container := map[string]any{
-		"name":  "egress-proxy",
-		"image": "docker.io/mitmproxy/mitmproxy:12.3.1@sha256:2711066c855659b5af8b1dbb84494ed3eff69b42ece439c60b4fe09a2db829d4",
+		"name":  "agentgateway",
+		"image": "ghcr.io/agentgateway/agentgateway:v1.8.1@sha256:d6298255637ec9712b02287d7eb097dc419dd2093b0946567714b51838b9b695",
 		"securityContext": map[string]any{
 			"allowPrivilegeEscalation": false,
 			"readOnlyRootFilesystem":   true,
@@ -726,7 +877,50 @@ func validEgressProxyDeploymentDocument(mutatePodSpec func(map[string]any), muta
 		"apiVersion": "apps/v1",
 		"kind":       "Deployment",
 		"metadata": map[string]any{
-			"name":      "egress-proxy",
+			"name":      "agentgateway",
+			"namespace": "proxy",
+		},
+		"spec": map[string]any{
+			"template": map[string]any{
+				"spec": podSpec,
+			},
+		},
+	}
+}
+
+func validCredentialBrokerDeploymentDocument(mutatePodSpec func(map[string]any), mutateContainer func(map[string]any)) map[string]any {
+	container := map[string]any{
+		"name":  "credential-broker",
+		"image": "ghcr.io/nakatanakatana/credential-broker:0.18.0@sha256:453de6fd3c952a97e4d3fb24ee78f860a87b2dffbe569116cc5c1d5e20b4ceb8",
+		"securityContext": map[string]any{
+			"allowPrivilegeEscalation": false,
+			"readOnlyRootFilesystem":   true,
+			"capabilities": map[string]any{
+				"drop": []any{"ALL"},
+			},
+		},
+	}
+	if mutateContainer != nil {
+		mutateContainer(container)
+	}
+	podSpec := map[string]any{
+		"serviceAccountName": "credential-broker",
+		"securityContext": map[string]any{
+			"runAsNonRoot": true,
+			"seccompProfile": map[string]any{
+				"type": "RuntimeDefault",
+			},
+		},
+		"containers": []any{container},
+	}
+	if mutatePodSpec != nil {
+		mutatePodSpec(podSpec)
+	}
+	return map[string]any{
+		"apiVersion": "apps/v1",
+		"kind":       "Deployment",
+		"metadata": map[string]any{
+			"name":      "credential-broker",
 			"namespace": "proxy",
 		},
 		"spec": map[string]any{

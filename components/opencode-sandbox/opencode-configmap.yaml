@@ -4,6 +4,9 @@ metadata:
   name: opencode-config
   namespace: sandbox
 data:
+  gitconfig: |
+    [url "http://agentgateway.proxy.svc.cluster.local:3000/github/"]
+      insteadOf = https://github.com/
   opencode.json: |
     {
       "$schema": "https://opencode.ai/config.json",

@@ -183,149 +183,266 @@ violations contains violation if {
 
 violations contains violation if {
 	agent_sandbox_scope
-	not egress_proxy_deployment_exists
+	not agentgateway_deployment_exists
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
-		"resource": "apps/Deployment/proxy/egress-proxy",
+		"policy": "agentgateway-must-be-hardened",
+		"resource": "apps/Deployment/proxy/agentgateway",
 		"path": "spec.template.spec",
-		"message": "agent-sandbox manifests must include hardened Deployment/egress-proxy in namespace proxy",
+		"message": "agent-sandbox manifests must include hardened Deployment/agentgateway in namespace proxy",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
-	not egress_proxy_ingress_networkpolicy_exists
+	not agentgateway_ingress_networkpolicy_exists
 
 	violation := {
-		"policy": "egress-proxy-admin-must-be-isolated",
-		"resource": "networking.k8s.io/NetworkPolicy/proxy/egress-proxy-ingress",
+		"policy": "agentgateway-admin-must-be-isolated",
+		"resource": "networking.k8s.io/NetworkPolicy/proxy/agentgateway-ingress",
 		"path": "spec.ingress",
-		"message": "agent-sandbox manifests must include NetworkPolicy/egress-proxy-ingress in namespace proxy with Ingress policyType isolating admin port 3129",
+		"message": "agent-sandbox manifests must include NetworkPolicy/agentgateway-ingress in namespace proxy with Ingress policyType isolating admin port 15000",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_ingress_networkpolicy(resource.document)
+	agentgateway_ingress_networkpolicy(resource.document)
 	rule := object.get(object.get(resource.document, "spec", {}), "ingress", [])[rule_index]
-	ingress_rule_allows_admin_port(rule)
+	ingress_rule_allows_port(rule, 15000, "admin")
 	not ingress_rule_restricted_to_agent_sandbox_system(rule)
 
 	violation := {
-		"policy": "egress-proxy-admin-must-be-isolated",
+		"policy": "agentgateway-admin-must-be-isolated",
 		"resource": resource_ref(resource.document),
 		"path": sprintf("spec.ingress[%d]", [rule_index]),
-		"message": "NetworkPolicy/egress-proxy-ingress must restrict port 3129 (and rules without explicit ports) strictly to namespace agent-sandbox-system",
+		"message": "NetworkPolicy/agentgateway-ingress must not expose admin port 15000 (or rules without explicit ports) outside namespace agent-sandbox-system",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 	pod := pod_spec(resource.document)
 	object.get(pod, "automountServiceAccountToken", true) != false
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
+		"policy": "agentgateway-must-be-hardened",
 		"resource": resource_ref(resource.document),
 		"path": "spec.template.spec.automountServiceAccountToken",
-		"message": "Deployment/egress-proxy must set automountServiceAccountToken to false",
+		"message": "Deployment/agentgateway must set automountServiceAccountToken to false",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 	pod_security := object.get(pod_spec(resource.document), "securityContext", {})
 	object.get(pod_security, "runAsNonRoot", false) != true
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
+		"policy": "agentgateway-must-be-hardened",
 		"resource": resource_ref(resource.document),
 		"path": "spec.template.spec.securityContext.runAsNonRoot",
-		"message": "Deployment/egress-proxy must set securityContext.runAsNonRoot to true",
+		"message": "Deployment/agentgateway must set securityContext.runAsNonRoot to true",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 	count(pod_spec_containers(resource.document)) == 0
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
+		"policy": "agentgateway-must-be-hardened",
 		"resource": resource_ref(resource.document),
 		"path": "spec.template.spec.containers",
-		"message": "Deployment/egress-proxy must define at least one hardened container",
+		"message": "Deployment/agentgateway must define at least one hardened container",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 	container := pod_spec_containers(resource.document)[index]
 	container_security := object.get(container, "securityContext", {})
 	object.get(container_security, "readOnlyRootFilesystem", false) != true
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
+		"policy": "agentgateway-must-be-hardened",
 		"resource": resource_ref(resource.document),
 		"path": sprintf("spec.template.spec.containers[%d].securityContext.readOnlyRootFilesystem", [index]),
-		"message": "Deployment/egress-proxy container must set securityContext.readOnlyRootFilesystem to true",
+		"message": "Deployment/agentgateway container must set securityContext.readOnlyRootFilesystem to true",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 	container := pod_spec_containers(resource.document)[index]
 	container_security := object.get(container, "securityContext", {})
 	object.get(container_security, "allowPrivilegeEscalation", true) != false
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
+		"policy": "agentgateway-must-be-hardened",
 		"resource": resource_ref(resource.document),
 		"path": sprintf("spec.template.spec.containers[%d].securityContext.allowPrivilegeEscalation", [index]),
-		"message": "Deployment/egress-proxy container must set securityContext.allowPrivilegeEscalation to false",
+		"message": "Deployment/agentgateway container must set securityContext.allowPrivilegeEscalation to false",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 	container := pod_spec_init_containers(resource.document)[index]
 	container_security := object.get(container, "securityContext", {})
 	object.get(container_security, "readOnlyRootFilesystem", false) != true
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
+		"policy": "agentgateway-must-be-hardened",
 		"resource": resource_ref(resource.document),
 		"path": sprintf("spec.template.spec.initContainers[%d].securityContext.readOnlyRootFilesystem", [index]),
-		"message": "Deployment/egress-proxy initContainer must set securityContext.readOnlyRootFilesystem to true",
+		"message": "Deployment/agentgateway initContainer must set securityContext.readOnlyRootFilesystem to true",
 	}
 }
 
 violations contains violation if {
 	agent_sandbox_scope
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 	container := pod_spec_init_containers(resource.document)[index]
 	container_security := object.get(container, "securityContext", {})
 	object.get(container_security, "allowPrivilegeEscalation", true) != false
 
 	violation := {
-		"policy": "egress-proxy-must-be-hardened",
+		"policy": "agentgateway-must-be-hardened",
 		"resource": resource_ref(resource.document),
 		"path": sprintf("spec.template.spec.initContainers[%d].securityContext.allowPrivilegeEscalation", [index]),
-		"message": "Deployment/egress-proxy initContainer must set securityContext.allowPrivilegeEscalation to false",
+		"message": "Deployment/agentgateway initContainer must set securityContext.allowPrivilegeEscalation to false",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	not credential_broker_deployment_exists
+
+	violation := {
+		"policy": "credential-broker-must-be-hardened",
+		"resource": "apps/Deployment/proxy/credential-broker",
+		"path": "spec.template.spec",
+		"message": "agent-sandbox manifests must include hardened Deployment/credential-broker in namespace proxy",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	resource := input.resources[_]
+	credential_broker_deployment(resource.document)
+	pod_security := object.get(pod_spec(resource.document), "securityContext", {})
+	object.get(pod_security, "runAsNonRoot", false) != true
+
+	violation := {
+		"policy": "credential-broker-must-be-hardened",
+		"resource": resource_ref(resource.document),
+		"path": "spec.template.spec.securityContext.runAsNonRoot",
+		"message": "Deployment/credential-broker must set securityContext.runAsNonRoot to true",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	resource := input.resources[_]
+	credential_broker_deployment(resource.document)
+	count(pod_spec_containers(resource.document)) == 0
+
+	violation := {
+		"policy": "credential-broker-must-be-hardened",
+		"resource": resource_ref(resource.document),
+		"path": "spec.template.spec.containers",
+		"message": "Deployment/credential-broker must define at least one hardened container",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	resource := input.resources[_]
+	credential_broker_deployment(resource.document)
+	container := pod_spec_containers(resource.document)[index]
+	container_security := object.get(container, "securityContext", {})
+	object.get(container_security, "readOnlyRootFilesystem", false) != true
+
+	violation := {
+		"policy": "credential-broker-must-be-hardened",
+		"resource": resource_ref(resource.document),
+		"path": sprintf("spec.template.spec.containers[%d].securityContext.readOnlyRootFilesystem", [index]),
+		"message": "Deployment/credential-broker container must set securityContext.readOnlyRootFilesystem to true",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	resource := input.resources[_]
+	credential_broker_deployment(resource.document)
+	container := pod_spec_containers(resource.document)[index]
+	container_security := object.get(container, "securityContext", {})
+	object.get(container_security, "allowPrivilegeEscalation", true) != false
+
+	violation := {
+		"policy": "credential-broker-must-be-hardened",
+		"resource": resource_ref(resource.document),
+		"path": sprintf("spec.template.spec.containers[%d].securityContext.allowPrivilegeEscalation", [index]),
+		"message": "Deployment/credential-broker container must set securityContext.allowPrivilegeEscalation to false",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	not credential_broker_ingress_networkpolicy_exists
+
+	violation := {
+		"policy": "credential-broker-must-be-isolated",
+		"resource": "networking.k8s.io/NetworkPolicy/proxy/credential-broker-ingress",
+		"path": "spec.ingress",
+		"message": "agent-sandbox manifests must include NetworkPolicy/credential-broker-ingress in namespace proxy with Ingress policyType isolating ports 9001 and 9002",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	resource := input.resources[_]
+	credential_broker_ingress_networkpolicy(resource.document)
+	rule := object.get(object.get(resource.document, "spec", {}), "ingress", [])[rule_index]
+	ingress_rule_allows_port(rule, 9002, "admin")
+	not ingress_rule_restricted_to_agent_sandbox_system(rule)
+
+	violation := {
+		"policy": "credential-broker-must-be-isolated",
+		"resource": resource_ref(resource.document),
+		"path": sprintf("spec.ingress[%d]", [rule_index]),
+		"message": "NetworkPolicy/credential-broker-ingress must restrict admin port 9002 (and rules without explicit ports) strictly to namespace agent-sandbox-system",
+	}
+}
+
+violations contains violation if {
+	agent_sandbox_scope
+	resource := input.resources[_]
+	credential_broker_ingress_networkpolicy(resource.document)
+	rule := object.get(object.get(resource.document, "spec", {}), "ingress", [])[rule_index]
+	ingress_rule_allows_port(rule, 9001, "grpc")
+	not ingress_rule_restricted_to_agentgateway(rule)
+
+	violation := {
+		"policy": "credential-broker-must-be-isolated",
+		"resource": resource_ref(resource.document),
+		"path": sprintf("spec.ingress[%d]", [rule_index]),
+		"message": "NetworkPolicy/credential-broker-ingress must restrict extAuthz port 9001 strictly to app=agentgateway in namespace proxy",
 	}
 }
 
@@ -378,7 +495,7 @@ violations contains violation if {
 	sandbox_control_role(resource.document)
 	rule := object.get(resource.document, "rules", [])[rule_index]
 	forbidden := object.get(rule, "resources", [])[_]
-	forbidden in {"secrets", "configmaps", "*"}
+	forbidden in {"secrets", "configmaps", "pods/exec", "*"}
 
 	violation := {
 		"policy": "sandbox-control-rbac-must-be-namespace-scoped",
@@ -468,55 +585,81 @@ sandbox_default_deny_networkpolicy_exists if {
 	policy_types[_] == "Egress"
 }
 
-egress_proxy_deployment(document) if {
+agentgateway_deployment(document) if {
 	object.get(document, "kind", "") == "Deployment"
 	resource_namespace(document) == "proxy"
-	resource_name(document) == "egress-proxy"
+	resource_name(document) == "agentgateway"
 }
 
-egress_proxy_deployment_exists if {
+agentgateway_deployment_exists if {
 	resource := input.resources[_]
-	egress_proxy_deployment(resource.document)
+	agentgateway_deployment(resource.document)
 }
 
-egress_proxy_ingress_networkpolicy(document) if {
+agentgateway_ingress_networkpolicy(document) if {
 	object.get(document, "kind", "") == "NetworkPolicy"
 	resource_namespace(document) == "proxy"
-	resource_name(document) == "egress-proxy-ingress"
+	resource_name(document) == "agentgateway-ingress"
 }
 
-egress_proxy_ingress_networkpolicy_exists if {
+agentgateway_ingress_networkpolicy_exists if {
 	resource := input.resources[_]
 	document := resource.document
-	egress_proxy_ingress_networkpolicy(document)
+	agentgateway_ingress_networkpolicy(document)
 	spec := object.get(document, "spec", {})
-	object.get(object.get(object.get(spec, "podSelector", {}), "matchLabels", {}), "app", "") == "egress-proxy"
+	object.get(object.get(object.get(spec, "podSelector", {}), "matchLabels", {}), "app", "") == "agentgateway"
 	object.get(spec, "policyTypes", [])[_] == "Ingress"
 }
 
-ingress_rule_allows_admin_port(rule) if {
+credential_broker_deployment(document) if {
+	object.get(document, "kind", "") == "Deployment"
+	resource_namespace(document) == "proxy"
+	resource_name(document) == "credential-broker"
+}
+
+credential_broker_deployment_exists if {
+	resource := input.resources[_]
+	credential_broker_deployment(resource.document)
+}
+
+credential_broker_ingress_networkpolicy(document) if {
+	object.get(document, "kind", "") == "NetworkPolicy"
+	resource_namespace(document) == "proxy"
+	resource_name(document) == "credential-broker-ingress"
+}
+
+credential_broker_ingress_networkpolicy_exists if {
+	resource := input.resources[_]
+	document := resource.document
+	credential_broker_ingress_networkpolicy(document)
+	spec := object.get(document, "spec", {})
+	object.get(object.get(object.get(spec, "podSelector", {}), "matchLabels", {}), "app", "") == "credential-broker"
+	object.get(spec, "policyTypes", [])[_] == "Ingress"
+}
+
+ingress_rule_allows_port(rule, target_port, target_name) if {
 	ports := object.get(rule, "ports", [])
 	count(ports) == 0
 }
 
-ingress_rule_allows_admin_port(rule) if {
+ingress_rule_allows_port(rule, target_port, target_name) if {
 	port := object.get(rule, "ports", [])[_]
 	object.get(port, "port", null) == null
 }
 
-ingress_rule_allows_admin_port(rule) if {
+ingress_rule_allows_port(rule, target_port, target_name) if {
 	port := object.get(rule, "ports", [])[_]
-	object.get(port, "port", null) in {3129, "admin"}
+	object.get(port, "port", null) in {target_port, target_name}
 }
 
-ingress_rule_allows_admin_port(rule) if {
+ingress_rule_allows_port(rule, target_port, target_name) if {
 	port := object.get(rule, "ports", [])[_]
 	start := object.get(port, "port", 0)
 	end := object.get(port, "endPort", 0)
 	is_number(start)
 	is_number(end)
-	start <= 3129
-	3129 <= end
+	start <= target_port
+	target_port <= end
 }
 
 ingress_rule_restricted_to_agent_sandbox_system(rule) if {
@@ -531,6 +674,23 @@ peer_is_agent_sandbox_system_namespace(peer) if {
 	ns_selector := object.get(peer, "namespaceSelector", {})
 	match_labels := object.get(ns_selector, "matchLabels", {})
 	object.get(match_labels, "kubernetes.io/metadata.name", "") == "agent-sandbox-system"
+}
+
+ingress_rule_restricted_to_agentgateway(rule) if {
+	peers := object.get(rule, "from", [])
+	count(peers) > 0
+	every peer in peers {
+		peer_is_agentgateway_pod(peer)
+	}
+}
+
+peer_is_agentgateway_pod(peer) if {
+	ns_selector := object.get(peer, "namespaceSelector", {})
+	ns_labels := object.get(ns_selector, "matchLabels", {})
+	object.get(ns_labels, "kubernetes.io/metadata.name", "") == "proxy"
+	pod_selector := object.get(peer, "podSelector", {})
+	pod_labels := object.get(pod_selector, "matchLabels", {})
+	object.get(pod_labels, "app", "") == "agentgateway"
 }
 
 sandbox_warmpool(document) if {
