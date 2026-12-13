@@ -4,4 +4,4 @@ resources:
   - https://github.com/nakatanakatana/mytools//config/litestream-controller/default?ref=v0.18.5
 images:
   - name: ghcr.io/nakatanakatana/litestream-controller
-    newTag: 0.18.4@sha256:32c54c0868857f5c292996c1ce5e00c9fb661504f0feeebe9aa7ee8f88c45f21
+    newTag: 0.18.5@sha256:637fc85b6108653878a441565a9b002108ed56cf4a638e565e50ee2110ce950b
