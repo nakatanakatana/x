@@ -69,6 +69,25 @@ data:
                         - name: gcp-logging
                           mcp:
                             host: https://logging.googleapis.com/mcp
+              - name: slack-mcp
+                matches:
+                  - path:
+                      pathPrefix: /mcp/slack
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: failClosed
+                  mcpAuthorization:
+                    rules:
+                      - 'size(extauthz.slack_allowed_tools) == 0 || mcp.tool.name in extauthz.slack_allowed_tools'
+                backends:
+                  - mcp:
+                      targets:
+                        - name: slack
+                          mcp:
+                            host: https://mcp.slack.com/mcp
               - name: github-git
                 matches:
                   - path:

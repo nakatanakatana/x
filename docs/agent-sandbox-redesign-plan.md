@@ -4,7 +4,7 @@ This document specifies the target architecture and phased migration plan for ev
 
 ## Goals
 
-1. **Replace `egress-proxy` (`mitmproxy`) with `agentgateway` (Option A — no TLS MITM)** and provide a unified MCP gateway with dynamic credential injection for **GitHub**, **in-cluster Grafana**, and **GCP**.
+1. **Replace `egress-proxy` (`mitmproxy`) with `agentgateway` (Option A — no TLS MITM)** and provide a unified MCP gateway with dynamic credential injection for **GitHub**, **in-cluster Grafana**, **GCP**, and **Slack**.
 2. **Introduce a custom `credential-broker`** (Go, Envoy `extAuthz` v3 gRPC + Admin HTTP API) backed by encrypted SQLite persistence for non-reissuable state only, using **Pocket ID OIDC Workload Identity Federation (WIF)** for GCP without static keys.
 3. **Support per-sandbox permission profiles and downscoped credentials** via a two-layer model (provider-side token downscoping/role selection + gateway-side L7/MCP filtering).
 4. **Eliminate direct external access to Sandbox Pods** (`pods/exec` removal) and enforce owner-scoped access through `sandbox-router` (`--authz-mode=scoped-token`).
@@ -109,10 +109,11 @@ flowchart TB
 
 `agentgateway` runs in **standalone mode** (`Deployment` + `ConfigMap` in the `proxy` namespace, `agentgateway -f /etc/agentgateway/config.yaml`) and serves three roles:
 
-1. **MCP Gateway (`/mcp/github`, `/mcp/grafana`, `/mcp/gcp`)**:
+1. **MCP Gateway (`/mcp/github`, `/mcp/grafana`, `/mcp/gcp`, `/mcp/slack`)**:
    - Connects directly to upstream MCP endpoints without extra self-hosted MCP proxy pods for external SaaS:
      - **GitHub**: Official remote MCP (`https://api.githubcopilot.com/mcp/` and read-only `https://api.githubcopilot.com/mcp/readonly`).
      - **GCP**: Google Cloud Managed Remote MCP endpoints (`https://*.googleapis.com/mcp`, e.g., Cloud Run / Logging / Storage / BigQuery).
+     - **Slack**: Official remote MCP (`https://mcp.slack.com/mcp`), authenticated with rotating OAuth v2 tokens (`xoxe.xoxp-*` / `xoxe-1-*` refresh tokens persisted encrypted in SQLite and refreshed via `oauth.v2.access`).
      - **Grafana**: Dedicated least-privilege internal service `monitoring/grafana-mcp-agent` on the host cluster (running `mcp-grafana` with `--disable-write`, authenticating to Grafana via a short-lived Kubernetes projected ServiceAccount token (`audience: grafana`) verified by Grafana `[auth.jwt]` and mapped to the read-only `Viewer` role, with no static token, no `mcp-auth-proxy`, and no external Ingress), replicated into `vcluster-agent` as `proxy/grafana-mcp` via `replicateServices`.
    - Calls `credential-broker` via Envoy-compatible `extAuthz` gRPC (`:9001`, `failOpen: false`).
    - Applies tool-level `mcpAuthorization` CEL rules using `extauthz.*` dynamic metadata returned by `credential-broker`.
@@ -163,6 +164,7 @@ Every sandbox starts with **default-deny** for external services. `sandbox-contr
 | **GitHub** | GitHub App Installation Token issued per sandbox with explicit `repositories` subset and narrowed `permissions` (e.g., `contents: read`, `pull_requests: write`). | Git Smart HTTP path filtering (`git-upload-pack` only when read-only; block `git-receive-pack`). HTTP method and MCP tool allowlist via `extauthz.github_allowed_tools` (e.g., deny `merge_pull_request`, `delete_branch`). |
 | **Grafana** | Dedicated `monitoring/grafana-mcp-agent` authenticating via a short-lived Kubernetes projected ServiceAccount token (`audience: grafana`) verified by Grafana `[auth.jwt]` and pinned to the `Viewer` role (no static credentials). | `mcpAuthorization` CEL rules using `extauthz.grafana_allowed_tools` to control per-sandbox access and block any mutating tools. |
 | **GCP** | Role-scoped GCP Service Account impersonation via Pocket ID WIF (`agent-viewer`, `agent-dev`, etc.), narrowed OAuth `scope` (`cloud-platform.read-only`), and optional STS Credential Access Boundary (CAB) for GCS bucket/prefix restriction. | `mcpAuthorization` CEL rules using `extauthz.gcp_allowed_tools` to restrict operations to `get_*` / `list_*` tools for read-only profiles. |
+| **Slack** | User OAuth v2 with Token Rotation (12h rotating access tokens + encrypted `refresh_token` in SQLite; narrowed OAuth scopes per use case). | `mcpAuthorization` CEL rules using `extauthz.slack_allowed_tools` to restrict read-only profiles to search/read tools and deny message posting/mutation tools. |
 
 Example profiles:
 - `readonly-investigator`: GitHub target repos read-only + Grafana `agent-viewer` query tools + GCP `agent-viewer` SA read-only MCP tools.

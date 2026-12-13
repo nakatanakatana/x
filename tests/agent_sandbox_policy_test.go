@@ -891,7 +891,7 @@ func validAgentGatewayDeploymentDocument(mutatePodSpec func(map[string]any), mut
 func validCredentialBrokerDeploymentDocument(mutatePodSpec func(map[string]any), mutateContainer func(map[string]any)) map[string]any {
 	container := map[string]any{
 		"name":  "credential-broker",
-		"image": "ghcr.io/nakatanakatana/credential-broker:0.18.0@sha256:453de6fd3c952a97e4d3fb24ee78f860a87b2dffbe569116cc5c1d5e20b4ceb8",
+		"image": "ghcr.io/nakatanakatana/credential-broker:0.18.1@sha256:edd898f6f9348fc7c3128f5bd1ff4180fe144102f0820b649a02b7b60cff5b92",
 		"securityContext": map[string]any{
 			"allowPrivilegeEscalation": false,
 			"readOnlyRootFilesystem":   true,

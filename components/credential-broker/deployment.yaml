@@ -36,7 +36,7 @@ spec:
                       - slow
       containers:
         - name: credential-broker
-          image: ghcr.io/nakatanakatana/credential-broker:0.18.0@sha256:453de6fd3c952a97e4d3fb24ee78f860a87b2dffbe569116cc5c1d5e20b4ceb8
+          image: ghcr.io/nakatanakatana/credential-broker:0.18.1@sha256:edd898f6f9348fc7c3128f5bd1ff4180fe144102f0820b649a02b7b60cff5b92
           ports:
             - name: grpc
               containerPort: 9001
@@ -63,6 +63,16 @@ spec:
                   key: GITHUB_APP_INSTALLATION_ID
             - name: GITHUB_APP_PRIVATE_KEY_PATH
               value: "/run/secrets/credential-broker/GITHUB_APP_PRIVATE_KEY"
+            - name: SLACK_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-secret
+                  key: SLACK_CLIENT_ID
+            - name: SLACK_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-secret
+                  key: SLACK_CLIENT_SECRET
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

@@ -24,6 +24,12 @@ spec:
     - secretKey: GITHUB_APP_PRIVATE_KEY
       remoteRef:
         key: agent-sandbox/GITHUB_APP_PRIVATE_KEY
+    - secretKey: SLACK_CLIENT_ID
+      remoteRef:
+        key: agent-sandbox/SLACK_CLIENT_ID
+    - secretKey: SLACK_CLIENT_SECRET
+      remoteRef:
+        key: agent-sandbox/SLACK_CLIENT_SECRET
 ---
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
