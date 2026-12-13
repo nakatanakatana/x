@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-sysctl
+  labels:
+    app.kubernetes.io/name: node-sysctl
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: node-sysctl
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: node-sysctl
+    spec:
+      automountServiceAccountToken: false
+      priorityClassName: system-node-critical
+      tolerations:
+        - operator: Exists
+      initContainers:
+        - name: apply-sysctl
+          image: docker.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          command:
+            - sh
+            - -eu
+            - -c
+            - |
+              case "$(uname -m)" in
+                x86_64)  ARCH="amd64" ;;
+                aarch64) ARCH="arm64" ;;
+                *)       ARCH="$(uname -m)" ;;
+              esac
+
+              TARGET="/etc/sysctl.d/99-k8s-node-sysctl.conf"
+              TMP="${TARGET}.tmp"
+
+              {
+                echo "# Managed by Kubernetes DaemonSet node-sysctl"
+                echo "# Node: ${NODE_NAME} (arch: ${ARCH})"
+                for f in "/config/default.conf" "/config/arch-${ARCH}.conf" "/config/node-${NODE_NAME}.conf"; do
+                  if [ -f "$f" ]; then
+                    echo ""
+                    echo "# Source: $(basename "$f")"
+                    cat "$f"
+                    echo ""
+                  fi
+                done
+              } > "$TMP"
+
+              mv "$TMP" "$TARGET"
+              sysctl -p "$TARGET"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: sysctl-d
+              mountPath: /etc/sysctl.d
+      containers:
+        - name: pause
+          image: docker.io/library/busybox:1.38@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - "trap 'exit 0' TERM INT; while :; do sleep 3600 & wait $!; done"
+          resources:
+            requests:
+              cpu: 5m
+              memory: 8Mi
+            limits:
+              cpu: 50m
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65534
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: config
+          configMap:
+            name: node-sysctl-config
+        - name: sysctl-d
+          hostPath:
+            path: /etc/sysctl.d
+            type: DirectoryOrCreate

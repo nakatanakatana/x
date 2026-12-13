@@ -27,7 +27,7 @@ spec:
       optional: true
   steps:
     - name: build-and-push
-      image: moby/buildkit:v0.35.1-rootless@sha256:7d02292556e66feea6d2d89b7ec143503b57e4f59a4efc6b7ece8547e4d3e5be
+      image: moby/buildkit:v0.35.2-rootless@sha256:0d706fe3ed5604c894881c3c2b15a15f786f90520c3e40d3954b93c03db52585
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
@@ -98,7 +98,7 @@ spec:
         secretName: vcluster-app-kubeconfig
   steps:
     - name: deploy
-      image: alpine/k8s:1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
+      image: alpine/k8s:1.37.4@sha256:cab28545efcaa712d0493994d01040683f625ee4db65aa43c37d8e666a65a887
       env:
         - name: KUBECONFIG
           value: /var/run/vcluster-app/config
@@ -262,7 +262,7 @@ spec:
         secretName: vcluster-app-kubeconfig
   steps:
     - name: cleanup
-      image: alpine/k8s:1.37.3@sha256:13dc944ef9f90986517337e9145e0f25457a825ff2b5c285e06252542326e5aa
+      image: alpine/k8s:1.37.4@sha256:cab28545efcaa712d0493994d01040683f625ee4db65aa43c37d8e666a65a887
       env:
         - name: KUBECONFIG
           value: /var/run/vcluster-app/config

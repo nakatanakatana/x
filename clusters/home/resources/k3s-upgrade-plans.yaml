@@ -1,0 +1,38 @@
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: server-plan
+  namespace: system-upgrade
+spec:
+  concurrency: 1
+  cordon: true
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+  serviceAccountName: system-upgrade
+  upgrade:
+    image: rancher/k3s-upgrade:v1.37.4-rc3-k3s1@sha256:e8c906d70d9b6a6cca440e939806daad76f5ff7324fd9615592372a6c5e65645
+  version: v1.37.4-rc3+k3s1
+---
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: agent-plan
+  namespace: system-upgrade
+spec:
+  concurrency: 1
+  cordon: true
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist
+  prepare:
+    args:
+      - prepare
+      - server-plan
+    image: rancher/k3s-upgrade:v1.37.4-rc3-k3s1@sha256:e8c906d70d9b6a6cca440e939806daad76f5ff7324fd9615592372a6c5e65645
+  serviceAccountName: system-upgrade
+  upgrade:
+    image: rancher/k3s-upgrade:v1.37.4-rc3-k3s1@sha256:e8c906d70d9b6a6cca440e939806daad76f5ff7324fd9615592372a6c5e65645
+  version: v1.37.4-rc3+k3s1
