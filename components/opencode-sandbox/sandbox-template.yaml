@@ -45,6 +45,14 @@ spec:
           env:
             - name: HOME
               value: "/home/opencode"
+            - name: SANDBOX_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: SANDBOX_TEMPLATE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['sandbox.nakatanakatana.app/template']
             - name: HTTP_PROXY
               value: "http://egress-proxy.proxy.svc.cluster.local:3128"
             - name: HTTPS_PROXY

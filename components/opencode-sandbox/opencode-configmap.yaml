@@ -15,7 +15,11 @@ data:
           "name": "Bifrost (llm-proxy)",
           "options": {
             "baseURL": "http://bifrost.proxy.svc.cluster.local:8080/v1",
-            "apiKey": "unused-proxied-by-bifrost"
+            "apiKey": "unused-proxied-by-bifrost",
+            "headers": {
+              "x-bf-lh-sandbox-id": "{env:SANDBOX_ID}",
+              "x-bf-lh-sandbox-template": "{env:SANDBOX_TEMPLATE}"
+            }
           },
           "models": {
             "deepseek-v4.1-flash": {

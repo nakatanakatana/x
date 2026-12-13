@@ -124,7 +124,7 @@ flowchart TB
 
 `bifrost` remains directly reachable from `sandbox` Pods (`HTTP :8080`) without passing through `agentgateway`, avoiding a double-proxy hop on long-lived LLM SSE streams (such as local `strata` with its 300s timeout).
 
-For initial per-sandbox usage tracking, sandboxes inject their identifier via the Kubernetes Downward API and send Bifrost's log-metadata header (`x-bf-lh-sandbox-id`) on inference requests so Bifrost records usage per sandbox in its log metadata. Because a client-supplied header is advisory (not tamper-proof) and does not enforce budgets, if strict per-sandbox budget limits or model restrictions are needed later, LLM traffic can be routed through `agentgateway` with `credential-broker` injecting per-sandbox Bifrost Virtual Keys (`x-bf-vk`) or consolidated directly into `agentgateway`.
+For initial per-sandbox usage tracking (already enabled in the current `opencode-sandbox` manifests), sandboxes inject `SANDBOX_ID` (`metadata.name`) and `SANDBOX_TEMPLATE` (`metadata.labels['sandbox.nakatanakatana.app/template']`) via the Kubernetes Downward API and send Bifrost's automatic log-metadata headers (`x-bf-lh-sandbox-id` and `x-bf-lh-sandbox-template`) on inference requests so Bifrost records usage per sandbox and template in its log metadata without extra gateway configuration. Because client-supplied headers are advisory (not tamper-proof) and do not enforce budgets, if strict per-sandbox budget limits or model restrictions are needed later, LLM traffic can be routed through `agentgateway` with `credential-broker` injecting per-sandbox Bifrost Virtual Keys (`x-bf-vk`) or consolidated directly into `agentgateway`.
 
 ---
 
@@ -182,8 +182,10 @@ To move from Pod-IP-based correlation toward cryptographic per-sandbox identity 
 
 - **Remove `pods/exec`**: Delete `pods/exec` from `Role/sandbox-control` in [components/sandbox-control/rbac.yaml](../components/sandbox-control/rbac.yaml) and add a Rego rule in [tests/policies/agent_sandbox.rego](../tests/policies/agent_sandbox.rego) forbidding `pods/exec` on `sandbox-control`.
 - **Owner metadata**: `sandbox-control` stamps `sandbox.nakatanakatana.app/owner` (from Tailscale/OIDC identity) on every created `Sandbox` / `SandboxClaim`.
-- **`sandbox-router` enforcement**:
-  - Enable `--authz-mode=scoped-token` on `sandbox-router` in [components/agent-sandbox/kustomization.yaml](../components/agent-sandbox/kustomization.yaml).
+- **`sandbox-router` enforcement (`v1.0.13`)**:
+  - Enable `--authz-mode=scoped-token` on `sandbox-router` in [components/agent-sandbox/kustomization.yaml](../components/agent-sandbox/kustomization.yaml) (and ensure legacy `ROUTER_AUTH_TOKEN` is unset, as `v1.0.13` refuses to start with legacy env vars in incompatible modes).
+  - Prefer v2 asymmetric Ed25519 verification keys (binding `namespace`, `name`, `SandboxUID`, method, path, port, and `exp`) over v1 symmetric HMAC (`--authz-scoped-token-secret-file`) so `sandbox-router` holds only the public verification key while `sandbox-control` holds the signing key.
+  - Roll out `--authz-mode=scoped-token` in lockstep with `sandbox-control` token minting so active connections are not disrupted.
   - When a user connects via `sandbox-control`, `sandbox-control` verifies `owner` match and issues a short-lived scoped token bound to that specific Sandbox UID and supervisor port before proxying WebSocket/HTTP traffic through `sandbox-router`.
 - **Remove shared password**: Retire the cluster-wide `opencode-server-auth` Secret once all access is authenticated and scoped through `sandbox-router`.
 
@@ -226,7 +228,7 @@ Instead of running `opencode serve`, each Sandbox Pod runs a lightweight **PTY s
 - Configure Pocket ID OIDC provider in GCP Workload Identity Pool and create least-privilege GCP Service Accounts (`agent-viewer`, `agent-dev`).
 - Replicate `grafana-mcp` (scoped for agent use) from host `monitoring` into `vcluster-agent` `proxy` namespace.
 - Deploy `agentgateway` in `proxy` namespace with MCP routes, `/github/` L7 reverse proxy, and `CONNECT` passthrough for package registries.
-- Update sandbox templates (`gitconfig` `url.insteadOf`, `HTTP_PROXY`/`HTTPS_PROXY` pointing to `agentgateway`, Downward API + `x-bf-lh-sandbox-id` header for `bifrost` usage attribution, remove CA env vars and `egress-proxy-ca-public`).
+- Update sandbox templates (`gitconfig` `url.insteadOf`, `HTTP_PROXY`/`HTTPS_PROXY` pointing to `agentgateway`, remove CA env vars and `egress-proxy-ca-public`; Downward API + `x-bf-lh-sandbox-id` / `x-bf-lh-sandbox-template` headers are already applied).
 - Remove `components/egress-proxy` and update `tests/policies/agent_sandbox.rego` to enforce `agentgateway` and `credential-broker` hardening and NetworkPolicy isolation.
 
 ### Phase 3: TUI Runtime + PTY Supervisor + OSC 7501 / 7577
