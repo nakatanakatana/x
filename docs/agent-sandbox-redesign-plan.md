@@ -113,7 +113,7 @@ flowchart TB
    - Connects directly to upstream MCP endpoints without extra self-hosted MCP proxy pods for external SaaS:
      - **GitHub**: Official remote MCP (`https://api.githubcopilot.com/mcp/` and read-only `https://api.githubcopilot.com/mcp/readonly`).
      - **GCP**: Google Cloud Managed Remote MCP endpoints (`https://*.googleapis.com/mcp`, e.g., Cloud Run / Logging / Storage / BigQuery).
-     - **Grafana**: Dedicated least-privilege internal service `monitoring/grafana-mcp-agent` on the host cluster (running `mcp-grafana` with a read-only Grafana Viewer Service Account token and mutating tools disabled, no `mcp-auth-proxy` / no external Ingress), replicated into `vcluster-agent` as `proxy/grafana-mcp` via `replicateServices`.
+     - **Grafana**: Dedicated least-privilege internal service `monitoring/grafana-mcp-agent` on the host cluster (running `mcp-grafana` with `--disable-write`, authenticating to Grafana via a short-lived Kubernetes projected ServiceAccount token (`audience: grafana`) verified by Grafana `[auth.jwt]` and mapped to the read-only `Viewer` role, with no static token, no `mcp-auth-proxy`, and no external Ingress), replicated into `vcluster-agent` as `proxy/grafana-mcp` via `replicateServices`.
    - Calls `credential-broker` via Envoy-compatible `extAuthz` gRPC (`:9001`, `failOpen: false`).
    - Applies tool-level `mcpAuthorization` CEL rules using `extauthz.*` dynamic metadata returned by `credential-broker`.
 2. **L7 Reverse Proxy for Git and APIs**:
@@ -161,7 +161,7 @@ Every sandbox starts with **default-deny** for external services. `sandbox-contr
 | Provider | Layer 1: Provider-Side Downscoping / Role Selection | Layer 2: `agentgateway` / `extAuthz` L7 & MCP Filtering |
 | --- | --- | --- |
 | **GitHub** | GitHub App Installation Token issued per sandbox with explicit `repositories` subset and narrowed `permissions` (e.g., `contents: read`, `pull_requests: write`). | Git Smart HTTP path filtering (`git-upload-pack` only when read-only; block `git-receive-pack`). HTTP method and MCP tool allowlist via `extauthz.github_allowed_tools` (e.g., deny `merge_pull_request`, `delete_branch`). |
-| **Grafana** | Dedicated `monitoring/grafana-mcp-agent` backed by a read-only Grafana Viewer Service Account Token (no admin credentials exposed to agents). | `mcpAuthorization` CEL rules using `extauthz.grafana_allowed_tools` to control per-sandbox access and block any mutating tools. |
+| **Grafana** | Dedicated `monitoring/grafana-mcp-agent` authenticating via a short-lived Kubernetes projected ServiceAccount token (`audience: grafana`) verified by Grafana `[auth.jwt]` and pinned to the `Viewer` role (no static credentials). | `mcpAuthorization` CEL rules using `extauthz.grafana_allowed_tools` to control per-sandbox access and block any mutating tools. |
 | **GCP** | Role-scoped GCP Service Account impersonation via Pocket ID WIF (`agent-viewer`, `agent-dev`, etc.), narrowed OAuth `scope` (`cloud-platform.read-only`), and optional STS Credential Access Boundary (CAB) for GCS bucket/prefix restriction. | `mcpAuthorization` CEL rules using `extauthz.gcp_allowed_tools` to restrict operations to `get_*` / `list_*` tools for read-only profiles. |
 
 Example profiles:
@@ -232,9 +232,9 @@ Instead of running `opencode serve`, each Sandbox Pod runs a lightweight **PTY s
   - Update `sandbox-control` to call `credential-broker` Admin API (`:9002`) instead of `egress-proxy-admin` (`:3129`).
 - **External / 1Password setup**:
   - Configure Pocket ID OIDC provider in GCP Workload Identity Pool and create least-privilege GCP Service Accounts (`agent-viewer`, `agent-dev`).
-  - Create Grafana Viewer Service Account token and provision 1Password items (SQLite KEK, `grafana-mcp-agent` token, Pocket ID WIF client credentials).
+  - Provision 1Password items (SQLite KEK, `sandbox-router` Ed25519 keys, and Pocket ID WIF configuration).
 - **This repo (`x`)**:
-  - Deploy `monitoring/grafana-mcp-agent` (Viewer SA token, ClusterIP only) and replicate `monitoring/grafana-mcp-agent` -> `proxy/grafana-mcp` in `vcluster-agent`.
+  - Deploy `monitoring/grafana-mcp-agent` (Kubernetes projected SA token + Grafana `[auth.jwt]` Viewer role, ClusterIP only) and replicate `monitoring/grafana-mcp-agent` -> `proxy/grafana-mcp` in `vcluster-agent`.
   - Deploy standalone `agentgateway` (`Deployment` + `ConfigMap`) and `credential-broker` (`Deployment` + `PVC` + `Service` + `NetworkPolicy`) in `proxy`.
   - Update sandbox templates (`gitconfig` `url.insteadOf`, `HTTP_PROXY`/`HTTPS_PROXY` pointing to `agentgateway`, remove CA env vars and `egress-proxy-ca-public`; Downward API + `x-bf-lh-sandbox-id` / `x-bf-lh-sandbox-template` headers are already applied).
   - Remove `components/egress-proxy` and update `tests/policies/agent_sandbox.rego` to enforce `agentgateway` and `credential-broker` hardening and NetworkPolicy isolation.

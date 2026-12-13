@@ -17,6 +17,9 @@ resources:
   limits:
     memory: 512Mi
 
+env:
+  SSL_CERT_DIR: /etc/ssl/certs:/var/run/secrets/kubernetes.io/serviceaccount
+
 envFromSecrets:
   - name: grafana-pocket-id
 
@@ -39,6 +42,17 @@ grafana.ini:
     email_attribute_path: email:primary
     role_attribute_path: "contains(groups[*], 'admin') && 'Admin' || 'Viewer'"
     skip_org_role_sync: false
+  auth.jwt:
+    enabled: true
+    header_name: Authorization
+    jwk_set_url: https://kubernetes.default.svc/openid/v1/jwks
+    jwk_set_bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    username_claim: sub
+    email_claim: sub
+    auto_sign_up: true
+    role_attribute_path: "'Viewer'"
+    expect_claims: '{"aud": ["grafana"], "sub": "system:serviceaccount:monitoring:grafana-mcp-agent"}'
+    cache_ttl: 60m
 
 datasources:
   datasources.yaml:

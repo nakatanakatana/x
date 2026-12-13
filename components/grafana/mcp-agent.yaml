@@ -1,3 +1,10 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: grafana-mcp-agent
+  namespace: monitoring
+automountServiceAccountToken: false
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,6 +22,7 @@ spec:
       labels:
         app: grafana-mcp-agent
     spec:
+      serviceAccountName: grafana-mcp-agent
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -54,11 +62,8 @@ spec:
           env:
             - name: GRAFANA_URL
               value: http://grafana.monitoring.svc.cluster.local
-            - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: grafana-mcp-agent
-                  key: GRAFANA_SERVICE_ACCOUNT_TOKEN
+            - name: GRAFANA_SERVICE_ACCOUNT_TOKEN_FILE
+              value: /var/run/secrets/grafana/token
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -74,9 +79,20 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: grafana-token
+              mountPath: /var/run/secrets/grafana
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: grafana-token
+          projected:
+            defaultMode: 0444
+            sources:
+              - serviceAccountToken:
+                  audience: grafana
+                  expirationSeconds: 3600
+                  path: token
 ---
 apiVersion: v1
 kind: Service
