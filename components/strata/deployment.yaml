@@ -84,7 +84,7 @@ spec:
             - name: MODEL_ALIAS
               value: qwen4-35b-a3b-gsq-rco-iq3_xxs
             - name: CONTEXT_SIZE
-              value: "131072"
+              value: "262144"
             - name: KV_TYPE
               value: q4
             - name: CHUNK_SIZE
