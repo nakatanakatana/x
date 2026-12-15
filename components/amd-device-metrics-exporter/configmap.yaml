@@ -34,9 +34,6 @@ data:
           "GPU_UUID",
           "SERIAL_NUMBER",
           "GPU_ID",
-          "POD",
-          "NAMESPACE",
-          "CONTAINER",
           "CARD_MODEL",
           "HOSTNAME"
         ],
