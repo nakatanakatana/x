@@ -42,7 +42,7 @@ spec:
             - |
               BIN_DIR="/data/rustingstrata/bin"
               BIN="$BIN_DIR/rustingstrata-$RUSTINGSTRATA_VERSION"
-              mkdir -p "$BIN_DIR" "$XDG_CACHE_HOME" /data/rustingstrata/prompt-cache
+              mkdir -p "$BIN_DIR" "$XDG_CACHE_HOME"
               if [ ! -x "$BIN" ]; then
                 curl -fsSL -o "$BIN.tmp" "$RUSTINGSTRATA_URL"
                 printf '%s  %s\n' "$RUSTINGSTRATA_SHA256" "$BIN.tmp" | sha256sum -c -
@@ -63,7 +63,6 @@ spec:
                 --mtp "$MTP_DRAFTS" \
                 --short "$SHORT_THRESHOLD" \
                 --cache-ram "$CACHE_RAM_MB" \
-                --prompt-cache /data/rustingstrata/prompt-cache/ \
                 --addr "0.0.0.0:$PORT" \
                 --no-webui
               if [ -n "${API_KEY:-}" ]; then
