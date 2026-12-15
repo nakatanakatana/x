@@ -33,44 +33,79 @@ spec:
           effect: NoSchedule
       containers:
         - name: strata
-          image: ghcr.io/niko1221/strata:latest-rocm-gfx120x@sha256:d6563ea81ebe4129ec7462e0182d8c64ae614b0bcab1c3066eeb34e19a2c44a0
+          image: docker.io/rocm/dev-ubuntu-24.04:7.2@sha256:749f9ee120c739682cc2e1553e62632c2676f98bc49e4d8133f380e0af682bcc
           imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -ceu
+          args:
+            - |
+              BIN_DIR="/data/rustingstrata/bin"
+              BIN="$BIN_DIR/rustingstrata-$RUSTINGSTRATA_VERSION"
+              mkdir -p "$BIN_DIR" "$XDG_CACHE_HOME" /data/rustingstrata/prompt-cache
+              if [ ! -x "$BIN" ]; then
+                curl -fsSL -o "$BIN.tmp" "$RUSTINGSTRATA_URL"
+                printf '%s  %s\n' "$RUSTINGSTRATA_SHA256" "$BIN.tmp" | sha256sum -c -
+                chmod +x "$BIN.tmp"
+                mv "$BIN.tmp" "$BIN"
+              fi
+              set -- \
+                serve \
+                --model "$MODEL_PATH" \
+                --ple "$PLE_PATH" \
+                --mmproj none \
+                --alias "$MODEL_ALIAS" \
+                --gpu \
+                --backend hip \
+                --ctx "$CONTEXT_SIZE" \
+                --kv "$KV_TYPE" \
+                --chunk "$CHUNK_SIZE" \
+                --mtp "$MTP_DRAFTS" \
+                --short "$SHORT_THRESHOLD" \
+                --cache-ram "$CACHE_RAM_MB" \
+                --prompt-cache /data/rustingstrata/prompt-cache/ \
+                --addr "0.0.0.0:$PORT" \
+                --no-webui
+              if [ -n "${API_KEY:-}" ]; then
+                set -- "$@" --api-key "$API_KEY"
+              fi
+              exec "$BIN" "$@"
           env:
-            - name: FAMILY
-              value: qwen4-35b-a3b
-            - name: MODEL
-              value: GSQ-RCO-IQ3_XXS
-            - name: CONTEXT
-              value: 128k
-            - name: PARALLEL
-              value: "2"
-            - name: KV
-              value: q4_0
-            - name: VISION
-              value: "off"
-            - name: DRAFTING
-              value: mtp
-            - name: TUNE
-              value: skip
+            - name: RUSTINGSTRATA_VERSION
+              value: v1.8.5
+            - name: RUSTINGSTRATA_URL
+              value: https://github.com/RustingStudio/RustingStrata/releases/download/v1.8.5/rustingstrata-linux-x86_64
+            - name: RUSTINGSTRATA_SHA256
+              value: e540a2008f7f70496245c954280025b7ac8ce5f8806ccba5667960206cf91b35
+            - name: MODEL_PATH
+              value: /data/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+            - name: PLE_PATH
+              value: /data/Strata-data/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf
+            - name: MODEL_ALIAS
+              value: qwen4-35b-a3b-gsq-rco-iq3_xxs
+            - name: CONTEXT_SIZE
+              value: "131072"
+            - name: KV_TYPE
+              value: q4
+            - name: CHUNK_SIZE
+              value: "4096"
+            - name: MTP_DRAFTS
+              value: "1"
+            - name: SHORT_THRESHOLD
+              value: "32"
+            - name: CACHE_RAM_MB
+              value: "8192"
             - name: PORT
               value: "8000"
-            - name: PRESET
-              value: qwen4-gsq-rco-iq3-xxs
-            - name: HSA_USERPTR_FOR_PAGED_MEM
-              value: "0"
-            - name: GPU_PINNED_MIN_XFER_SIZE
-              value: "1048576"
+            - name: XDG_CACHE_HOME
+              value: /data/rustingstrata/cache
+            - name: STRATA_ALLOWED_HOSTS
+              value: strata,strata.strata,strata.strata.svc,strata.strata.svc.cluster.local,strata.proxy.svc.cluster.local,strata.mora-egret.ts.net
             - name: API_KEY
               valueFrom:
                 secretKeyRef:
                   name: strata-secret
                   key: API_KEY
-                  optional: true
-            - name: HUGGING_FACE_HUB_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: strata-secret
-                  key: HUGGING_FACE_HUB_TOKEN
                   optional: true
           ports:
             - name: http
@@ -85,26 +120,26 @@ spec:
               memory: 16Gi
               cpu: "4"
           readinessProbe:
-            exec:
-              command:
-                - /opt/strata/healthcheck.sh
+            httpGet:
+              path: /health
+              port: http
             initialDelaySeconds: 15
             periodSeconds: 10
             timeoutSeconds: 8
             failureThreshold: 10
           livenessProbe:
-            exec:
-              command:
-                - /opt/strata/healthcheck.sh
+            httpGet:
+              path: /health
+              port: http
             initialDelaySeconds: 30
             periodSeconds: 30
             timeoutSeconds: 8
             failureThreshold: 5
           startupProbe:
-            exec:
-              command:
-                - /opt/strata/healthcheck.sh
-            failureThreshold: 180
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 60
             periodSeconds: 10
             timeoutSeconds: 8
           volumeMounts:
