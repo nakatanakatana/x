@@ -69,6 +69,7 @@ spec:
               if [ -n "${API_KEY:-}" ]; then
                 set -- "$@" --api-key "$API_KEY"
               fi
+              (cat "$PLE_PATH" > /dev/null 2>&1 || true) &
               exec "$BIN" "$@"
           env:
             - name: RUSTINGSTRATA_VERSION
