@@ -947,6 +947,242 @@
             }
           }
         }
+      },
+      "p11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "Prompt Tokens",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "blue" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum(increase(strata_prompt_tokens_total[$__range])) or vector(0)",
+                        "legendFormat": "tokens",
+                        "instant": true,
+                        "range": false
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p12": {
+        "kind": "Panel",
+        "spec": {
+          "id": 12,
+          "title": "Cached Prompt Tokens",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "green" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum(increase(strata_cached_prompt_tokens_total[$__range])) or vector(0)",
+                        "legendFormat": "tokens",
+                        "instant": true,
+                        "range": false
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p13": {
+        "kind": "Panel",
+        "spec": {
+          "id": 13,
+          "title": "Completion Tokens",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "purple" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum(increase(strata_completion_tokens_total[$__range])) or vector(0)",
+                        "legendFormat": "tokens",
+                        "instant": true,
+                        "range": false
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
+      },
+      "p14": {
+        "kind": "Panel",
+        "spec": {
+          "id": 14,
+          "title": "Total Tokens",
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "short",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      { "value": null, "color": "text" }
+                    ]
+                  },
+                  "color": { "mode": "thresholds" }
+                },
+                "overrides": []
+              },
+              "options": {
+                "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+                "colorMode": "value",
+                "graphMode": "none",
+                "textMode": "auto"
+              }
+            }
+          },
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "A",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "(sum(increase(strata_prompt_tokens_total[$__range])) + sum(increase(strata_completion_tokens_total[$__range]))) or vector(0)",
+                        "legendFormat": "tokens",
+                        "instant": true,
+                        "range": false
+                      }
+                    }
+                  }
+                }
+              ],
+              "transformations": []
+            }
+          }
+        }
       }
     },
     "layout": {
@@ -957,12 +1193,16 @@
           { "kind": "GridLayoutItem", "spec": { "x": 6, "y": 0, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p2" } } },
           { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 0, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p3" } } },
           { "kind": "GridLayoutItem", "spec": { "x": 18, "y": 0, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p4" } } },
-          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 4, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p5" } } },
-          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 4, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p6" } } },
-          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 12, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p7" } } },
-          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 12, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p8" } } },
-          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 20, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p9" } } },
-          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 20, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p10" } } }
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 4, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p11" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 6, "y": 4, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p12" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 4, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p13" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 18, "y": 4, "width": 6, "height": 4, "element": { "kind": "ElementReference", "name": "p14" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 8, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p5" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 8, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p6" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 16, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p7" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 16, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p8" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 24, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p9" } } },
+          { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 24, "width": 12, "height": 8, "element": { "kind": "ElementReference", "name": "p10" } } }
         ]
       }
     }
