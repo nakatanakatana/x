@@ -6,7 +6,7 @@
   },
   "spec": {
     "title": "Strata LLM & AMD GPU / PCIe",
-    "description": "Strata inference metrics (throughput, KV cache, DFlash 2 acceptance, latency) alongside AMD GPU utilization, VRAM, power, and PCIe metrics",
+    "description": "RustingStrata inference metrics (token throughput, prompt & expert cache hit ratios, slots, VRAM) alongside AMD GPU utilization, power, temperature, and PCIe metrics",
     "tags": ["strata", "llm", "gpu", "amd", "pcie"],
     "timeSettings": {
       "from": "now-1h",
@@ -21,7 +21,7 @@
         "kind": "Panel",
         "spec": {
           "id": 1,
-          "title": "Decode Speed (tok/s)",
+          "title": "Completion Rate (5m avg tok/s)",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
@@ -33,9 +33,9 @@
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
-                      { "value": null, "color": "red" },
-                      { "value": 20, "color": "yellow" },
-                      { "value": 30, "color": "green" }
+                      { "value": null, "color": "text" },
+                      { "value": 1, "color": "yellow" },
+                      { "value": 10, "color": "green" }
                     ]
                   },
                   "color": { "mode": "thresholds" }
@@ -65,8 +65,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(strata:live_tok_s > 0) or strata:last_decode_tok_s",
-                        "legendFormat": "{{model_name}}",
+                        "expr": "sum(rate(strata_completion_tokens_total[5m]))",
+                        "legendFormat": "tok/s",
                         "range": true
                       }
                     }
@@ -82,7 +82,7 @@
         "kind": "Panel",
         "spec": {
           "id": 2,
-          "title": "KV Cache Usage",
+          "title": "Expert Cache Hit Ratio (5m)",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
@@ -96,9 +96,9 @@
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
-                      { "value": null, "color": "green" },
-                      { "value": 75, "color": "yellow" },
-                      { "value": 90, "color": "red" }
+                      { "value": null, "color": "red" },
+                      { "value": 85, "color": "yellow" },
+                      { "value": 95, "color": "green" }
                     ]
                   },
                   "color": { "mode": "thresholds" }
@@ -128,8 +128,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "vllm:kv_cache_usage_perc * 100",
-                        "legendFormat": "{{model_name}}",
+                        "expr": "100 * sum(increase(strata_expert_hits_total[5m])) / clamp_min(sum(increase(strata_expert_hits_total[5m])) + sum(increase(strata_expert_misses_total[5m])), 1)",
+                        "legendFormat": "Expert Hit %",
                         "range": true
                       }
                     }
@@ -189,7 +189,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "strata:gpu_mem_used_bytes or (amd_gpu_used_vram * 1048576)",
+                        "expr": "strata_vram_used_bytes or (amd_gpu_used_vram * 1048576)",
                         "legendFormat": "VRAM Used",
                         "range": true
                       }
@@ -206,7 +206,7 @@
         "kind": "Panel",
         "spec": {
           "id": 4,
-          "title": "Prefix Cache Hit Ratio (5m)",
+          "title": "Prompt Cache Hit Ratio (5m)",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
@@ -252,7 +252,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "100 * sum(increase(vllm:prefix_cache_hits_total[5m])) / clamp_min(sum(increase(vllm:prefix_cache_queries_total[5m])), 1)",
+                        "expr": "100 * sum(increase(strata_cached_prompt_tokens_total[5m])) / clamp_min(sum(increase(strata_prompt_tokens_total[5m])), 1)",
                         "legendFormat": "Hit %",
                         "range": true
                       }
@@ -269,7 +269,7 @@
         "kind": "Panel",
         "spec": {
           "id": 5,
-          "title": "Inference Speed (Prefill & Decode tok/s)",
+          "title": "Token Throughput (Prompt, Cached & Completion tok/s)",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
@@ -308,8 +308,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "strata:live_tok_s",
-                        "legendFormat": "live decode tok/s",
+                        "expr": "sum(rate(strata_completion_tokens_total[5m]))",
+                        "legendFormat": "completion tok/s (5m)",
                         "range": true
                       }
                     }
@@ -326,8 +326,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "strata:last_decode_tok_s",
-                        "legendFormat": "last decode tok/s",
+                        "expr": "sum(rate(strata_prompt_tokens_total[5m]))",
+                        "legendFormat": "prompt tok/s (5m)",
                         "range": true
                       }
                     }
@@ -344,8 +344,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "strata:live_prefill_tok_s_mean",
-                        "legendFormat": "live prefill tok/s",
+                        "expr": "sum(rate(strata_cached_prompt_tokens_total[5m]))",
+                        "legendFormat": "cached prompt tok/s (5m)",
                         "range": true
                       }
                     }
@@ -361,15 +361,17 @@
         "kind": "Panel",
         "spec": {
           "id": 6,
-          "title": "DFlash 2 Acceptance Rate (%) & Token Rate",
+          "title": "Cache Hit Ratios (%) — Prompt & Expert",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "unit": "short",
+                  "unit": "percent",
                   "decimals": 1,
+                  "min": 0,
+                  "max": 100,
                   "custom": {
                     "drawStyle": "line",
                     "lineInterpolation": "linear",
@@ -377,15 +379,7 @@
                     "showPoints": "auto"
                   }
                 },
-                "overrides": [
-                  {
-                    "matcher": { "id": "byName", "options": "DFlash 2 acceptance %" },
-                    "properties": [
-                      { "id": "unit", "value": "percent" },
-                      { "id": "custom.axisPlacement", "value": "right" }
-                    ]
-                  }
-                ]
+                "overrides": []
               },
               "options": {
                 "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "max", "lastNotNull"] },
@@ -408,8 +402,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "100 * sum(rate(vllm:spec_decode_num_accepted_tokens_total[5m])) / clamp_min(sum(rate(vllm:spec_decode_num_draft_tokens_total[5m])), 0.001)",
-                        "legendFormat": "DFlash 2 acceptance %",
+                        "expr": "100 * sum(increase(strata_cached_prompt_tokens_total[5m])) / clamp_min(sum(increase(strata_prompt_tokens_total[5m])), 1)",
+                        "legendFormat": "Prompt Cache Hit %",
                         "range": true
                       }
                     }
@@ -426,26 +420,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(vllm:generation_tokens_total[5m]))",
-                        "legendFormat": "generated tok/s (5m avg)",
-                        "range": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "refId": "C",
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": { "name": "local-mimir" },
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "sum(rate(vllm:prompt_tokens_total[5m]))",
-                        "legendFormat": "prompt tok/s (5m avg)",
+                        "expr": "100 * sum(increase(strata_expert_hits_total[5m])) / clamp_min(sum(increase(strata_expert_hits_total[5m])) + sum(increase(strata_expert_misses_total[5m])), 1)",
+                        "legendFormat": "Expert Cache Hit %",
                         "range": true
                       }
                     }
@@ -461,7 +437,7 @@
         "kind": "Panel",
         "spec": {
           "id": 7,
-          "title": "KV Cache Usage (%) & Active Requests",
+          "title": "Slots & Request Rate",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
@@ -479,9 +455,8 @@
                 },
                 "overrides": [
                   {
-                    "matcher": { "id": "byName", "options": "KV cache %" },
+                    "matcher": { "id": "byName", "options": "requests / min" },
                     "properties": [
-                      { "id": "unit", "value": "percent" },
                       { "id": "custom.axisPlacement", "value": "right" }
                     ]
                   }
@@ -508,8 +483,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "vllm:kv_cache_usage_perc * 100",
-                        "legendFormat": "KV cache %",
+                        "expr": "strata_busy",
+                        "legendFormat": "busy slots",
                         "range": true
                       }
                     }
@@ -526,8 +501,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "vllm:num_requests_running",
-                        "legendFormat": "running requests",
+                        "expr": "strata_waiting",
+                        "legendFormat": "waiting requests",
                         "range": true
                       }
                     }
@@ -544,8 +519,26 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "vllm:num_requests_waiting",
-                        "legendFormat": "waiting requests",
+                        "expr": "strata_slots",
+                        "legendFormat": "total slots",
+                        "range": true
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "refId": "D",
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": { "name": "local-mimir" },
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "sum(rate(strata_requests_total[5m])) * 60",
+                        "legendFormat": "requests / min",
                         "range": true
                       }
                     }
@@ -561,14 +554,14 @@
         "kind": "Panel",
         "spec": {
           "id": 8,
-          "title": "Request Latency p50 / p95 (TTFT & E2E)",
+          "title": "Strata Memory (VRAM Used / Total & RAM Cache Cap)",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
             "spec": {
               "fieldConfig": {
                 "defaults": {
-                  "unit": "s",
+                  "unit": "bytes",
                   "decimals": 2,
                   "custom": {
                     "drawStyle": "line",
@@ -600,8 +593,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.50, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[15m])))",
-                        "legendFormat": "TTFT p50",
+                        "expr": "strata_vram_used_bytes",
+                        "legendFormat": "VRAM used",
                         "range": true
                       }
                     }
@@ -618,8 +611,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.95, sum by (le) (rate(vllm:time_to_first_token_seconds_bucket[15m])))",
-                        "legendFormat": "TTFT p95",
+                        "expr": "strata_vram_total_bytes",
+                        "legendFormat": "VRAM total",
                         "range": true
                       }
                     }
@@ -636,26 +629,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.50, sum by (le) (rate(vllm:e2e_request_latency_seconds_bucket[15m])))",
-                        "legendFormat": "E2E p50",
-                        "range": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "refId": "D",
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": { "name": "local-mimir" },
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "histogram_quantile(0.95, sum by (le) (rate(vllm:e2e_request_latency_seconds_bucket[15m])))",
-                        "legendFormat": "E2E p95",
+                        "expr": "strata_ram_cap_bytes",
+                        "legendFormat": "RAM cache cap",
                         "range": true
                       }
                     }
