@@ -43,7 +43,7 @@ controlPlane:
     image:
       registry: ghcr.io
       repository: loft-sh/vcluster-oss
-      tag: 0.38.0@sha256:d8214360f7c1c62eabce0f15ca39d5a701b95bfb82b4a4bc0e9233f591e7f3d4
+      tag: 0.38.1@sha256:bca084cbc79151e26a4f909edb6139e649541c477383ee4a6dd9819ce2ee44c7
     env:
       - name: LOFT_LOG_LEVEL
         value: warn
