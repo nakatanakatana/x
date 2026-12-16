@@ -189,7 +189,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "strata_vram_used_bytes or (amd_gpu_used_vram * 1048576)",
+                        "expr": "strata_vram_used_bytes",
                         "legendFormat": "VRAM Used",
                         "range": true
                       }
@@ -699,7 +699,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "amd_gpu_gfx_activity",
+                        "expr": "max by (gpu_uuid, gpu_id, card_model, hostname) (amd_gpu_gfx_activity)",
                         "legendFormat": "GFX Activity %",
                         "range": true
                       }
@@ -717,7 +717,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "amd_gpu_umc_activity",
+                        "expr": "max by (gpu_uuid, gpu_id, card_model, hostname) (amd_gpu_umc_activity)",
                         "legendFormat": "UMC (VRAM) Activity %",
                         "range": true
                       }
@@ -735,7 +735,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "amd_gpu_average_package_power",
+                        "expr": "max by (gpu_uuid, gpu_id, card_model, hostname) (amd_gpu_average_package_power)",
                         "legendFormat": "Package Power (W)",
                         "range": true
                       }
@@ -753,7 +753,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "amd_gpu_edge_temperature",
+                        "expr": "max by (gpu_uuid, gpu_id, card_model, hostname) (amd_gpu_edge_temperature)",
                         "legendFormat": "Edge Temp (C)",
                         "range": true
                       }
@@ -771,7 +771,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "amd_gpu_junction_temperature",
+                        "expr": "max by (gpu_uuid, gpu_id, card_model, hostname) (amd_gpu_junction_temperature)",
                         "legendFormat": "Junction Temp (C)",
                         "range": true
                       }
@@ -788,7 +788,7 @@
         "kind": "Panel",
         "spec": {
           "id": 10,
-          "title": "AMD GPU PCIe Bandwidth, Link Speed & Error Counters",
+          "title": "AMD GPU PCIe Link Speed",
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
@@ -819,42 +819,6 @@
                 {
                   "kind": "PanelQuery",
                   "spec": {
-                    "refId": "A",
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": { "name": "local-mimir" },
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "amd_pcie_bandwidth",
-                        "legendFormat": "PCIe Bandwidth (Mb/s)",
-                        "range": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "refId": "B",
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": { "name": "local-mimir" },
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "amd_pcie_bidirectional_bandwidth",
-                        "legendFormat": "PCIe Bidir Bandwidth (GB/s)",
-                        "range": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
                     "refId": "C",
                     "query": {
                       "kind": "DataQuery",
@@ -863,7 +827,7 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "amd_pcie_speed",
+                        "expr": "max by (gpu_uuid, gpu_id, card_model, hostname) (amd_pcie_speed)",
                         "legendFormat": "PCIe Link Speed (GT/s)",
                         "range": true
                       }
@@ -881,62 +845,8 @@
                       "datasource": { "name": "local-mimir" },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "amd_pcie_max_speed",
+                        "expr": "max by (gpu_uuid, gpu_id, card_model, hostname) (amd_pcie_max_speed)",
                         "legendFormat": "PCIe Max Speed (GT/s)",
-                        "range": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "refId": "E",
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": { "name": "local-mimir" },
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "rate(amd_pcie_replay_count[5m])",
-                        "legendFormat": "PCIe Replay/s",
-                        "range": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "refId": "F",
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": { "name": "local-mimir" },
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "rate(amd_pcie_nack_sent_count[5m])",
-                        "legendFormat": "PCIe NACK Sent/s",
-                        "range": true
-                      }
-                    }
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "refId": "G",
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "datasource": { "name": "local-mimir" },
-                      "spec": {
-                        "editorMode": "code",
-                        "expr": "rate(amd_pcie_nack_received_count[5m])",
-                        "legendFormat": "PCIe NACK Recv/s",
                         "range": true
                       }
                     }
