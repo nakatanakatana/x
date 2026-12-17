@@ -10,7 +10,7 @@ spec:
     spec:
       interval: 10m
       chart: grafana
-      version: '15.2.0'
+      version: '15.3.0'
       sourceRef:
         kind: HelmRepository
         name: grafana-community
