@@ -70,7 +70,7 @@ spec:
             - name: oauth2
               containerPort: 4180
         - name: router
-          image: nginx:1.31.11@sha256:cacb487b866d9ff19a3c0080eff3cd5279eb9fdf7cb87a8d7b2a48670c558d05
+          image: nginx:1.31.11@sha256:2170d9f5a3a9cf922bf9cf02f3fb5581343b331448594dbc305e0fa73dc10458
           args:
             - nginx
             - -c
