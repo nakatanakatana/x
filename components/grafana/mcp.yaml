@@ -35,7 +35,7 @@ spec:
                       - slow
       containers:
         - name: mcp-auth-proxy
-          image: ghcr.io/sigbit/mcp-auth-proxy:v2.11.3@sha256:7eddc10b49e3722cafb43e7833e70d1e77fee260a88e672080847326e0334d46
+          image: ghcr.io/sigbit/mcp-auth-proxy:v2.11.4@sha256:e4e87404d7578c87348803586cfe9240e434ea37e4baead4715b28eabb8d998e
           args:
             - --listen=:8080
             - --no-auto-tls
