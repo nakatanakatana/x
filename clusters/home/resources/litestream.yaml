@@ -180,6 +180,28 @@ spec:
             key: access_secret
 ---
 apiVersion: litestream.mytools.nakatanakatana.app/v1alpha1
+kind: LitestreamReplica
+metadata:
+  name: pocket-id-francis-db-replica
+  namespace: auth
+spec:
+  replica:
+    type: s3
+    s3:
+      endpoint: http://storage-clusterip.tailscale.svc.cluster.local:8010
+      bucket: pocket-id
+      path: francis.db
+      credentials:
+        accessKeyID:
+          secretKeyRef:
+            name: pocket-id-storage
+            key: access_key
+        secretAccessKey:
+          secretKeyRef:
+            name: pocket-id-storage
+            key: access_secret
+---
+apiVersion: litestream.mytools.nakatanakatana.app/v1alpha1
 kind: Litestream
 metadata:
   name: pocket-id-db
@@ -208,4 +230,16 @@ spec:
       replicate:
         replicaRef:
           name: pocket-id-db-replica
+        syncInterval: 10s
+    - name: francis
+      path: /app/data/francis.db
+      restore:
+        replicaRef:
+          name: pocket-id-francis-db-replica
+        ifDatabaseExists: skip
+        ifReplicaMissing: skip
+        integrityCheck: quick
+      replicate:
+        replicaRef:
+          name: pocket-id-francis-db-replica
         syncInterval: 10s
