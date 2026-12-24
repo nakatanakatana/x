@@ -52,10 +52,6 @@ spec:
               value: "CF-Connecting-IP"
             - name: LOG_JSON
               value: "true"
-            - name: PUID
-              value: "65532"
-            - name: PGID
-              value: "65532"
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
