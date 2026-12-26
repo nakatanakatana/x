@@ -37,7 +37,7 @@ spec:
                       - slow
       containers:
         - name: sandbox-control
-          image: ghcr.io/nakatanakatana/sandbox-control:0.19.0@sha256:b1f71c3e1f969519bf5e481e16b2d99b2f63efa25d23401cff5cb19d60151f12
+          image: ghcr.io/nakatanakatana/sandbox-control:0.19.1@sha256:6db8d63ef3315bf1800bbaeda589cad1519bd5ac1d83a4aa5e52cab74bbccc3d
           ports:
             - name: http
               containerPort: 8080
