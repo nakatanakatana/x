@@ -4,3 +4,4 @@ resources:
   - namespace.yaml
   - relay.yaml
   - bridge.yaml
+  - client.yaml
