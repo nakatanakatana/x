@@ -63,6 +63,10 @@ data:
           "transport": "streamable-http",
           "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/k8s"
         },
+        "approval": {
+          "transport": "streamable-http",
+          "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/approval"
+        },
         "gcp": {
           "transport": "streamable-http",
           "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/gcp"

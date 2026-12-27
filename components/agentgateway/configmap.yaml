@@ -72,6 +72,22 @@ data:
                         - name: k8s
                           mcp:
                             host: http://k8s-ops-mcp.proxy.svc.cluster.local/
+              - name: approval-mcp
+                matches:
+                  - path:
+                      pathPrefix: /mcp/approval
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: deny
+                backends:
+                  - mcp:
+                      targets:
+                        - name: approval
+                          mcp:
+                            host: http://sandbox-control.agent-sandbox-system.svc.cluster.local:8080/mcp/approval
               - name: gcp-mcp
                 matches:
                   - path:
