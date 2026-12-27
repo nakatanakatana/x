@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-ops-mcp
+  namespace: agent
+  labels:
+    app: k8s-ops-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k8s-ops-mcp
+  template:
+    metadata:
+      labels:
+        app: k8s-ops-mcp
+    spec:
+      serviceAccountName: k8s-ops-mcp
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: network
+                    operator: NotIn
+                    values:
+                      - slow
+      containers:
+        - name: k8s-ops-mcp
+          image: ghcr.io/nakatanakatana/k8s-ops-mcp:0.20.2@sha256:940842a5f6680214034bdd51d89bb7a0ae1be8d0b15c5927e7de46782d868913
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: K8S_OPS_MCP_LISTEN_ADDR
+              value: ":8000"
+            - name: K8S_OPS_MCP_MAX_TIER
+              value: "0"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi

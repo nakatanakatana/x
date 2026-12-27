@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sandbox-control-trigger-rules
+  namespace: agent-sandbox-system
+data:
+  trigger-rules.yaml: |
+    rules:
+      - name: mimir-alerts
+        enabled: true
+        match:
+          source: alertmanager
+          event_type: alert.firing
+        close_on:
+          event_type: alert.resolved
+        dedupe:
+          window: 30m
+          coalesce_window: 30s
+          max_concurrent: 3
+        sandbox:
+          template: pi-ephemeral
+          preset: infra-ops
+          skills:
+            - k8s-debug
+          ttl: 30m
+        initial_grants:
+          grafana:
+            allowed_tools: []
+          k8s:
+            # Phase 1: Tier 0 read-only investigation only.
+            # Expand to Tier 1 (flux_reconcile, eso_force_sync) in Phase 2.
+            allowed_tools:
+              - "k8s_get_pods"
+              - "k8s_get_workloads"
+              - "k8s_get_nodes"
+              - "k8s_get_services"
+              - "k8s_get_storage"
+              - "k8s_get_certificates"
+              - "k8s_get_external_secrets"
+              - "k8s_logs"
+              - "k8s_events"
+              - "flux_status"
+              - "ceph_status_readonly"
+          github:
+            allowed_tools:
+              - "get_*"
+              - "list_*"
+        approval_policy:
+          allowed_escalation:
+            k8s:
+              - "flux_reconcile"
+              - "eso_force_sync"
+              - "k8s_rollout_restart"
+              - "k8s_delete_pod"
+              - "k8s_scale"
+              - "k8s_cordon_drain"
+              - "cert_force_reissue"
+              - "ceph_ops_*"
+            github:
+              - "create_pull_request"
+          grant_ttl: 10m
+        prompt_template: |
+          An alert has fired and triggered an automated triage run.
+
+          - Title: {{ .title }}
+          - Severity: {{ .severity }}
+          - Scope: {{ .scope }}
+          - Dedupe Key: {{ .dedupe_key }}
+
+          Payload:
+          ```json
+          {{ .payload_json }}
+          ```
+
+          Instructions:
+          1. Investigate the root cause using Grafana MCP (metrics, logs, traces) and read-only `k8s` MCP tools.
+          2. Check relevant Flux, External Secrets, cert-manager, or Rook-Ceph state depending on the alert category.
+          3. If a Tier 1 remediation tool is granted and safe, execute it and verify recovery.
+          4. If any Tier 2 / high-risk action is required (or no remediation tool is granted), do NOT attempt unauthorized mutations.
+             Summarize the root cause, supporting evidence, exact remediation steps, blast radius, and rollback plan,
+             and submit an approval request via `sandbox_request_approval`.

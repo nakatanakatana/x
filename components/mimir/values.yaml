@@ -120,9 +120,15 @@ alertmanager:
     - name: slack-bot-token
       secret:
         secretName: mimir-alertmanager-slack
+    - name: sandbox-webhook
+      secret:
+        secretName: mimir-alertmanager-sandbox-webhook
   extraVolumeMounts:
     - name: slack-bot-token
       mountPath: /etc/alertmanager/secrets/mimir-alertmanager-slack
+      readOnly: true
+    - name: sandbox-webhook
+      mountPath: /etc/alertmanager/secrets/mimir-alertmanager-sandbox-webhook
       readOnly: true
   fallbackConfig: |
     route:
@@ -131,6 +137,9 @@ alertmanager:
       group_interval: 5m
       repeat_interval: 12h
       receiver: 'slack-alert'
+      routes:
+        - receiver: 'sandbox-webhook'
+          continue: true
     receivers:
       - name: 'slack-alert'
         slack_configs:
@@ -139,6 +148,12 @@ alertmanager:
             http_config:
               bearer_token_file: '/etc/alertmanager/secrets/mimir-alertmanager-slack/bot-token'
             send_resolved: true
+      - name: 'sandbox-webhook'
+        webhook_configs:
+          - url_file: '/etc/alertmanager/secrets/mimir-alertmanager-sandbox-webhook/url'
+            send_resolved: true
+            http_config:
+              bearer_token_file: '/etc/alertmanager/secrets/mimir-alertmanager-sandbox-webhook/token'
 compactor:
   replicas: 1
   resources:
