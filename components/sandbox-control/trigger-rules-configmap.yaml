@@ -27,8 +27,7 @@ data:
           grafana:
             allowed_tools: []
           k8s:
-            # Phase 1: Tier 0 read-only investigation only.
-            # Expand to Tier 1 (flux_reconcile, eso_force_sync) in Phase 2.
+            # Tier 0 (read-only) + Tier 1 (safe, idempotent remediation).
             allowed_tools:
               - "k8s_get_pods"
               - "k8s_get_workloads"
@@ -41,6 +40,8 @@ data:
               - "k8s_events"
               - "flux_status"
               - "ceph_status_readonly"
+              - "flux_reconcile"
+              - "eso_force_sync"
           github:
             allowed_tools:
               - "get_*"
@@ -48,14 +49,12 @@ data:
         approval_policy:
           allowed_escalation:
             k8s:
-              - "flux_reconcile"
-              - "eso_force_sync"
               - "k8s_rollout_restart"
               - "k8s_delete_pod"
               - "k8s_scale"
               - "k8s_cordon_drain"
               - "cert_force_reissue"
-              - "ceph_ops_*"
+              - "ceph_ops_restart_mgr"
             github:
               - "create_pull_request"
           grant_ttl: 10m
