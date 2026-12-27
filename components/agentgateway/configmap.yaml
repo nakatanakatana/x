@@ -27,7 +27,7 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - '!has(extauthz.github_allowed_tools) || extauthz.github_allowed_tools == null || size(extauthz.github_allowed_tools) == 0 || mcp.tool.name in extauthz.github_allowed_tools'
+                      - '!has(extauthz.github_allowed_tools) || extauthz.github_allowed_tools == null || size(extauthz.github_allowed_tools) == 0 || extauthz.github_allowed_tools.exists(p, p == "*" || (p.endsWith("*") && mcp.tool.name.startsWith(p.substring(0, size(p) - 1))) || mcp.tool.name == p)'
                 backends:
                   - mcp:
                       targets:
@@ -46,13 +46,32 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - '!has(extauthz.grafana_allowed_tools) || extauthz.grafana_allowed_tools == null || size(extauthz.grafana_allowed_tools) == 0 || mcp.tool.name in extauthz.grafana_allowed_tools'
+                      - '!has(extauthz.grafana_allowed_tools) || extauthz.grafana_allowed_tools == null || size(extauthz.grafana_allowed_tools) == 0 || extauthz.grafana_allowed_tools.exists(p, p == "*" || (p.endsWith("*") && mcp.tool.name.startsWith(p.substring(0, size(p) - 1))) || mcp.tool.name == p)'
                 backends:
                   - mcp:
                       targets:
                         - name: grafana
                           mcp:
                             host: http://grafana-mcp.proxy.svc.cluster.local/
+              - name: k8s-mcp
+                matches:
+                  - path:
+                      pathPrefix: /mcp/k8s
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: deny
+                  mcpAuthorization:
+                    rules:
+                      - '!has(extauthz.k8s_allowed_tools) || extauthz.k8s_allowed_tools == null || size(extauthz.k8s_allowed_tools) == 0 || extauthz.k8s_allowed_tools.exists(p, p == "*" || (p.endsWith("*") && mcp.tool.name.startsWith(p.substring(0, size(p) - 1))) || mcp.tool.name == p)'
+                backends:
+                  - mcp:
+                      targets:
+                        - name: k8s
+                          mcp:
+                            host: http://k8s-ops-mcp.proxy.svc.cluster.local/
               - name: gcp-mcp
                 matches:
                   - path:
@@ -65,7 +84,7 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - '!has(extauthz.gcp_allowed_tools) || extauthz.gcp_allowed_tools == null || size(extauthz.gcp_allowed_tools) == 0 || mcp.tool.name in extauthz.gcp_allowed_tools'
+                      - '!has(extauthz.gcp_allowed_tools) || extauthz.gcp_allowed_tools == null || size(extauthz.gcp_allowed_tools) == 0 || extauthz.gcp_allowed_tools.exists(p, p == "*" || (p.endsWith("*") && mcp.tool.name.startsWith(p.substring(0, size(p) - 1))) || mcp.tool.name == p)'
                 backends:
                   - mcp:
                       targets:
@@ -84,7 +103,7 @@ data:
                     failureMode: deny
                   mcpAuthorization:
                     rules:
-                      - '!has(extauthz.slack_allowed_tools) || extauthz.slack_allowed_tools == null || size(extauthz.slack_allowed_tools) == 0 || mcp.tool.name in extauthz.slack_allowed_tools'
+                      - '!has(extauthz.slack_allowed_tools) || extauthz.slack_allowed_tools == null || size(extauthz.slack_allowed_tools) == 0 || extauthz.slack_allowed_tools.exists(p, p == "*" || (p.endsWith("*") && mcp.tool.name.startsWith(p.substring(0, size(p) - 1))) || mcp.tool.name == p)'
                 backends:
                   - mcp:
                       targets:

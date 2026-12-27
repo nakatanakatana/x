@@ -3,6 +3,7 @@ kind: Component
 resources:
   - rbac.yaml
   - pvc.yaml
+  - trigger-rules-configmap.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml

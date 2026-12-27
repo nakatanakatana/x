@@ -59,6 +59,10 @@ data:
           "transport": "streamable-http",
           "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/grafana"
         },
+        "k8s": {
+          "transport": "streamable-http",
+          "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/k8s"
+        },
         "gcp": {
           "transport": "streamable-http",
           "url": "http://agentgateway.proxy.svc.cluster.local:3000/mcp/gcp"
@@ -83,8 +87,12 @@ data:
   preset-infra-ops.md: |
     # Preset: Infrastructure & Cluster Operations
 
-    - Inspect cluster state and observability metrics (Grafana MCP) before proposing changes.
-    - Summarize blast radius and rollback steps before mutating manifests or cluster resources.
+    - Inspect cluster state (`k8s` MCP) and observability metrics/logs/traces (`grafana` MCP) before proposing changes.
+    - Respect operation tiers:
+      - Tier 0 (read-only): always gather pods, events, logs, and relevant CRD status (Flux, External Secrets, cert-manager, Rook-Ceph).
+      - Tier 1 (safe, idempotent remediation): execute only if granted and verify recovery afterward.
+      - Tier 2 (high-risk mutations, storage/Ceph changes, restarts/drains, PRs): never attempt directly without approval; summarize root cause, evidence, exact steps, blast radius, and rollback plan, and submit via `sandbox_request_approval`.
+    - For Rook-Ceph and hardware alerts, treat data durability as top priority and default to read-only diagnosis plus an approval-gated remediation plan.
   preset-code-review.md: |
     # Preset: Code Review
 

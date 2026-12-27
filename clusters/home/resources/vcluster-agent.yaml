@@ -36,6 +36,11 @@ spec:
                     to: proxy/strata
                   - from: monitoring/grafana-mcp-agent
                     to: proxy/grafana-mcp
+                  - from: agent/k8s-ops-mcp
+                    to: proxy/k8s-ops-mcp
+                toHost:
+                  - from: agent-sandbox-system/sandbox-control-webhook
+                    to: agent/sandbox-control-webhook
             policies:
               resourceQuota:
                 quota:

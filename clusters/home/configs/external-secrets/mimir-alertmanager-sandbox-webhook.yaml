@@ -1,0 +1,25 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mimir-alertmanager-sandbox-webhook
+  namespace: monitoring
+spec:
+  refreshInterval: 17h31m
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: 1password-sdk
+  target:
+    name: mimir-alertmanager-sandbox-webhook
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        url: "http://sandbox-control-webhook.agent.svc.cluster.local/hooks/{{ .hook_id }}"
+        token: "{{ .hook_token }}"
+  data:
+    - secretKey: hook_id
+      remoteRef:
+        key: agent-sandbox/ALERTMANAGER_HOOK_ID
+    - secretKey: hook_token
+      remoteRef:
+        key: agent-sandbox/ALERTMANAGER_HOOK_TOKEN
