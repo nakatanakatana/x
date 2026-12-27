@@ -40,7 +40,7 @@ spec:
                     to: proxy/k8s-ops-mcp
                 toHost:
                   - from: agent-sandbox-system/sandbox-control-webhook
-                    to: agent/sandbox-control-webhook
+                    to: sandbox-control-webhook
             policies:
               resourceQuota:
                 quota:
