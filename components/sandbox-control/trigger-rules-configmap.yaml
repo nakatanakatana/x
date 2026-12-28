@@ -43,6 +43,12 @@ data:
               - "flux_reconcile"
               - "eso_force_sync"
           github:
+            repositories:
+              - "nakatanakatana/x"
+              - "nakatanakatana/mytools"
+            permissions:
+              contents: "read"
+              pull_requests: "read"
             allowed_tools:
               - "get_*"
               - "list_*"
@@ -57,6 +63,12 @@ data:
               - "ceph_ops_restart_mgr"
             github:
               - "create_pull_request"
+              - "push_files"
+              - "create_branch"
+          escalated_permissions:
+            github:
+              contents: "write"
+              pull_requests: "write"
           grant_ttl: 10m
         prompt_template: |
           An alert has fired and triggered an automated triage run.
