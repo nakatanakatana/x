@@ -4,7 +4,6 @@ resources:
   - namespace.yaml
   - ingress.yaml
 components:
-  - ../../components/vcluster-agent-bootstrap-secrets
   - ../../components/agentgateway
   - ../../components/bifrost
   - ../../components/credential-broker
