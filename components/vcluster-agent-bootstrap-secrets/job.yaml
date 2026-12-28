@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: agent-sandbox-bootstrap-secrets
+  name: agent-sandbox-bootstrap-secrets-v2
   namespace: agent-sandbox-system
   labels:
     app: agent-sandbox-bootstrap-secrets
@@ -24,6 +24,9 @@ spec:
       containers:
         - name: bootstrap
           image: alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
+          env:
+            - name: HOME
+              value: /tmp
           command:
             - /bin/sh
             - -eu
@@ -34,15 +37,71 @@ spec:
               if kubectl get secret sandbox-router-signing-key -n agent-sandbox-system >/dev/null 2>&1; then
                 kubectl get secret sandbox-router-signing-key -n agent-sandbox-system \
                   -o jsonpath='{.data.ROUTER_SCOPED_TOKEN_PRIVATE_KEY}' | base64 -d > /tmp/priv.pem
-              else
-                openssl genpkey -algorithm ED25519 -out /tmp/priv.pem
+              fi
+
+              python3 - <<'PY'
+              import base64, hashlib, json, os, secrets
+
+              p = (1 << 255) - 19
+              d = (-121665 * pow(121666, -1, p)) % p
+              def xrecover(y):
+                  xx = (y * y - 1) * pow(d * y * y + 1, -1, p) % p
+                  x = pow(xx, (p + 3) // 8, p)
+                  if (x * x - xx) % p != 0:
+                      x = (x * pow(2, (p - 1) // 4, p)) % p
+                  return p - x if x % 2 != 0 else x
+              By = (4 * pow(5, -1, p)) % p
+              Bx = xrecover(By)
+              B = (Bx, By, 1, (Bx * By) % p)
+              def ed_add(P, Q):
+                  X1, Y1, Z1, T1 = P; X2, Y2, Z2, T2 = Q
+                  A = ((Y1 - X1) * (Y2 - X2)) % p
+                  B_ = ((Y1 + X1) * (Y2 + X2)) % p
+                  C = (2 * d * T1 * T2) % p
+                  D = (2 * Z1 * Z2) % p
+                  E, F, G, H = (B_ - A) % p, (D - C) % p, (D + C) % p, (B_ + A) % p
+                  return ((E * F) % p, (G * H) % p, (F * G) % p, (E * H) % p)
+              def ed_mul(P, e):
+                  R = (0, 1, 1, 0)
+                  while e > 0:
+                      if e & 1: R = ed_add(R, P)
+                      P = ed_add(P, P)
+                      e >>= 1
+                  return R
+              def ed_pub(seed):
+                  h = bytearray(hashlib.sha512(seed).digest()[:32])
+                  h[0] &= 248; h[31] &= 127; h[31] |= 64
+                  s = int.from_bytes(h, "little")
+                  X, Y, Z, _ = ed_mul(B, s)
+                  zi = pow(Z, -1, p)
+                  x, y = (X * zi) % p, (Y * zi) % p
+                  out = bytearray(y.to_bytes(32, "little"))
+                  out[31] |= (x & 1) << 7
+                  return bytes(out)
+
+              pkcs8_prefix = bytes.fromhex("302e020100300506032b657004220420")
+              if os.path.exists("/tmp/priv.pem"):
+                  lines = [l.strip() for l in open("/tmp/priv.pem") if l.strip() and not l.startswith("-----")]
+                  der = base64.b64decode("".join(lines))
+                  seed = der[-32:]
+              else:
+                  seed = secrets.token_bytes(32)
+                  pem = "-----BEGIN PRIVATE KEY-----\n" + base64.b64encode(pkcs8_prefix + seed).decode() + "\n-----END PRIVATE KEY-----\n"
+                  with open("/tmp/priv.pem", "w") as f:
+                      f.write(pem)
+
+              pub = ed_pub(seed)
+              pub_b64url = base64.urlsafe_b64encode(pub).decode().rstrip("=")
+              with open("/tmp/verification-keys.json", "w") as f:
+                  json.dump({"keys": [{"kid": "sandbox-control", "publicKey": pub_b64url}]}, f)
+              PY
+
+              if ! kubectl get secret sandbox-router-signing-key -n agent-sandbox-system >/dev/null 2>&1; then
                 kubectl create secret generic sandbox-router-signing-key -n agent-sandbox-system \
                   --from-file=ROUTER_SCOPED_TOKEN_PRIVATE_KEY=/tmp/priv.pem
               fi
 
               if ! kubectl get secret sandbox-router-verification-keys-auto -n agent-sandbox-system >/dev/null 2>&1; then
-                PUB_B64URL="$(openssl pkey -in /tmp/priv.pem -pubout -outform DER | tail -c 32 | base64 | tr '+/' '-_' | tr -d '=\n')"
-                printf '{"keys":[{"kid":"sandbox-control","publicKey":"%s"}]}' "${PUB_B64URL}" > /tmp/verification-keys.json
                 kubectl create secret generic sandbox-router-verification-keys-auto -n agent-sandbox-system \
                   --from-file=verification-keys.json=/tmp/verification-keys.json
               fi
@@ -50,7 +109,7 @@ spec:
 
               # 2. credential-broker SQLite KEK (32-byte hex)
               if ! kubectl get secret credential-broker-kek -n proxy >/dev/null 2>&1; then
-                KEK="$(openssl rand -hex 32)"
+                KEK="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
                 kubectl create secret generic credential-broker-kek -n proxy \
                   --from-literal="KEK=${KEK}"
               fi

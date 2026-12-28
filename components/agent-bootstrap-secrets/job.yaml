@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: agent-bootstrap-secrets
+  name: agent-bootstrap-secrets-v2
   namespace: agent
   labels:
     app: agent-bootstrap-secrets
@@ -24,6 +24,9 @@ spec:
       containers:
         - name: bootstrap
           image: alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
+          env:
+            - name: HOME
+              value: /tmp
           command:
             - /bin/sh
             - -eu
@@ -35,8 +38,8 @@ spec:
                 HOOK_ID="$(kubectl get secret sandbox-control-alertmanager-webhook -n agent -o jsonpath='{.data.ALERTMANAGER_HOOK_ID}' | base64 -d)"
                 HOOK_TOKEN="$(kubectl get secret sandbox-control-alertmanager-webhook -n agent -o jsonpath='{.data.ALERTMANAGER_HOOK_TOKEN}' | base64 -d)"
               else
-                HOOK_ID="$(openssl rand -hex 16)"
-                HOOK_TOKEN="$(openssl rand -hex 32)"
+                HOOK_ID="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
+                HOOK_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
                 kubectl create secret generic sandbox-control-alertmanager-webhook -n agent \
                   --from-literal="ALERTMANAGER_HOOK_ID=${HOOK_ID}" \
                   --from-literal="ALERTMANAGER_HOOK_TOKEN=${HOOK_TOKEN}"
@@ -52,7 +55,7 @@ spec:
               if kubectl get secret strata-api-key -n strata >/dev/null 2>&1; then
                 STRATA_KEY="$(kubectl get secret strata-api-key -n strata -o jsonpath='{.data.API_KEY}' | base64 -d)"
               else
-                STRATA_KEY="$(openssl rand -hex 32)"
+                STRATA_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
                 kubectl create secret generic strata-api-key -n strata \
                   --from-literal="API_KEY=${STRATA_KEY}"
               fi
