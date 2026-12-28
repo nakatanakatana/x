@@ -1,0 +1,82 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agent-bootstrap-secrets
+  namespace: agent
+  labels:
+    app: agent-bootstrap-secrets
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: agent-bootstrap-secrets
+    spec:
+      serviceAccountName: agent-bootstrap-secrets
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bootstrap
+          image: alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
+          command:
+            - /bin/sh
+            - -eu
+            - -c
+          args:
+            - |
+              # 1. Alertmanager <-> sandbox-control internal webhook credentials
+              if kubectl get secret sandbox-control-alertmanager-webhook -n agent >/dev/null 2>&1; then
+                HOOK_ID="$(kubectl get secret sandbox-control-alertmanager-webhook -n agent -o jsonpath='{.data.ALERTMANAGER_HOOK_ID}' | base64 -d)"
+                HOOK_TOKEN="$(kubectl get secret sandbox-control-alertmanager-webhook -n agent -o jsonpath='{.data.ALERTMANAGER_HOOK_TOKEN}' | base64 -d)"
+              else
+                HOOK_ID="$(openssl rand -hex 16)"
+                HOOK_TOKEN="$(openssl rand -hex 32)"
+                kubectl create secret generic sandbox-control-alertmanager-webhook -n agent \
+                  --from-literal="ALERTMANAGER_HOOK_ID=${HOOK_ID}" \
+                  --from-literal="ALERTMANAGER_HOOK_TOKEN=${HOOK_TOKEN}"
+              fi
+
+              if ! kubectl get secret mimir-alertmanager-sandbox-webhook-auto -n monitoring >/dev/null 2>&1; then
+                kubectl create secret generic mimir-alertmanager-sandbox-webhook-auto -n monitoring \
+                  --from-literal="url=http://sandbox-control-webhook.agent.svc.cluster.local/hooks/${HOOK_ID}" \
+                  --from-literal="token=${HOOK_TOKEN}"
+              fi
+
+              # 2. Strata <-> bifrost internal API key
+              if kubectl get secret strata-api-key -n strata >/dev/null 2>&1; then
+                STRATA_KEY="$(kubectl get secret strata-api-key -n strata -o jsonpath='{.data.API_KEY}' | base64 -d)"
+              else
+                STRATA_KEY="$(openssl rand -hex 32)"
+                kubectl create secret generic strata-api-key -n strata \
+                  --from-literal="API_KEY=${STRATA_KEY}"
+              fi
+
+              if ! kubectl get secret bifrost-strata-api-key -n agent >/dev/null 2>&1; then
+                kubectl create secret generic bifrost-strata-api-key -n agent \
+                  --from-literal="STRATA_API_KEY=${STRATA_KEY}"
+              fi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

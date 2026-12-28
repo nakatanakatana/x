@@ -44,7 +44,7 @@ patches:
         value:
           name: verification-keys
           secret:
-            secretName: sandbox-router-verification-keys
+            secretName: sandbox-router-verification-keys-auto
             items:
               - key: verification-keys.json
                 path: verification-keys.json

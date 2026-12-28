@@ -104,7 +104,7 @@ spec:
             - name: API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: strata-secret
+                  name: strata-api-key
                   key: API_KEY
                   optional: true
           ports:

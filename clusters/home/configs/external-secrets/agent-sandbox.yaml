@@ -12,9 +12,6 @@ spec:
     name: credential-broker-secret
     creationPolicy: Owner
   data:
-    - secretKey: KEK
-      remoteRef:
-        key: agent-sandbox/CREDENTIAL_BROKER_KEK
     - secretKey: GITHUB_APP_ID
       remoteRef:
         key: agent-sandbox/GITHUB_APP_ID
@@ -34,24 +31,6 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: sandbox-router-verification-keys
-  namespace: agent
-spec:
-  refreshInterval: 13h19m
-  secretStoreRef:
-    kind: ClusterSecretStore
-    name: 1password-sdk
-  target:
-    name: sandbox-router-verification-keys
-    creationPolicy: Owner
-  data:
-    - secretKey: verification-keys.json
-      remoteRef:
-        key: agent-sandbox/ROUTER_SCOPED_TOKEN_VERIFICATION_KEYS
----
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
   name: sandbox-control-secret
   namespace: agent
 spec:
@@ -66,18 +45,9 @@ spec:
     - secretKey: GITHUB_APP_CLIENT_ID
       remoteRef:
         key: agent-sandbox/GITHUB_APP_CLIENT_ID
-    - secretKey: ROUTER_SCOPED_TOKEN_PRIVATE_KEY
-      remoteRef:
-        key: agent-sandbox/ROUTER_SCOPED_TOKEN_PRIVATE_KEY
     - secretKey: SLACK_CLIENT_ID
       remoteRef:
         key: agent-sandbox/SLACK_CLIENT_ID
     - secretKey: SLACK_CLIENT_SECRET
       remoteRef:
         key: agent-sandbox/SLACK_CLIENT_SECRET
-    - secretKey: ALERTMANAGER_HOOK_ID
-      remoteRef:
-        key: agent-sandbox/ALERTMANAGER_HOOK_ID
-    - secretKey: ALERTMANAGER_HOOK_TOKEN
-      remoteRef:
-        key: agent-sandbox/ALERTMANAGER_HOOK_TOKEN
