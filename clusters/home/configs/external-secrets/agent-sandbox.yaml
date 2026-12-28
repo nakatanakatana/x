@@ -51,3 +51,24 @@ spec:
     - secretKey: SLACK_CLIENT_SECRET
       remoteRef:
         key: agent-sandbox/SLACK_CLIENT_SECRET
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: sandbox-control-storage
+  namespace: agent
+spec:
+  refreshInterval: 18h19m
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: 1password-sdk
+  target:
+    name: sandbox-control-storage
+    creationPolicy: Owner
+  data:
+    - secretKey: access_key
+      remoteRef:
+        key: sandbox-control-storage/access_key
+    - secretKey: access_secret
+      remoteRef:
+        key: sandbox-control-storage/access_secret

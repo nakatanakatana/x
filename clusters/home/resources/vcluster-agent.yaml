@@ -38,6 +38,8 @@ spec:
                     to: proxy/grafana-mcp
                   - from: agent/k8s-ops-mcp
                     to: proxy/k8s-ops-mcp
+                  - from: tailscale/storage-clusterip
+                    to: agent-sandbox-system/storage
                 toHost:
                   - from: agent-sandbox-system/sandbox-control-webhook
                     to: sandbox-control-webhook

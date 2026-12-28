@@ -15,6 +15,10 @@ spec:
       app: sandbox-control
   template:
     metadata:
+      annotations:
+        litestream.mytools.nakatanakatana.app/inject: sandbox-control-db
+        litestream.mytools.nakatanakatana.app/target-container: sandbox-control
+        litestream.mytools.nakatanakatana.app/volume: data
       labels:
         app: sandbox-control
     spec:
@@ -24,6 +28,7 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       affinity:
