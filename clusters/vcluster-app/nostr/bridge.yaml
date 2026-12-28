@@ -43,7 +43,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nostr-bridge
-          image: ghcr.io/nakatanakatana/nostr-bridge:0.21.0@sha256:0d490ef54c08afbf88e9abe2c8d1547a2334b490da34c46a7b5ac11b373e7faa
+          image: ghcr.io/nakatanakatana/nostr-bridge:0.21.1@sha256:7e7d2a990888249807766ea08b76109e95b4beef58337f6ae57ef606c5425f4d
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
