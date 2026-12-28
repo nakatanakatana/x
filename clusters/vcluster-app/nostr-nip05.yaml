@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
       - name: nostr-nip05
-        image: ghcr.io/nakatanakatana/nip05:0.20.4@sha256:d681a04319de3241b84896a5c9c36faa64b661d51a92563972c942f78165e699
+        image: ghcr.io/nakatanakatana/nip05:0.21.0@sha256:482830a0c874db9261aeb43461b7ba7c14b08ed65feb039734abffa772d76650
         command: ["/app/nip05"]
         env:
         - name: NIP05_MAPPING
