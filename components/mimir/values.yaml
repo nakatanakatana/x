@@ -122,7 +122,7 @@ alertmanager:
         secretName: mimir-alertmanager-slack
     - name: sandbox-webhook
       secret:
-        secretName: mimir-alertmanager-sandbox-webhook
+        secretName: mimir-alertmanager-sandbox-webhook-auto
   extraVolumeMounts:
     - name: slack-bot-token
       mountPath: /etc/alertmanager/secrets/mimir-alertmanager-slack

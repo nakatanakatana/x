@@ -65,6 +65,7 @@ spec:
                   mappings:
                     byName:
                       "agent/bifrost-secret": "proxy/bifrost-secret"
+                      "agent/bifrost-strata-api-key": "proxy/bifrost-strata-api-key"
                       "agent/credential-broker-secret": "proxy/credential-broker-secret"
                       "agent/sandbox-control-secret": "agent-sandbox-system/sandbox-control-secret"
-                      "agent/sandbox-router-verification-keys": "agent-sandbox-system/sandbox-router-verification-keys"
+                      "agent/sandbox-control-alertmanager-webhook": "agent-sandbox-system/sandbox-control-alertmanager-webhook"

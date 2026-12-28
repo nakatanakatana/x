@@ -36,6 +36,8 @@ spec:
           envFrom:
             - secretRef:
                 name: bifrost-secret
+            - secretRef:
+                name: bifrost-strata-api-key
           volumeMounts:
             - name: config-volume
               mountPath: /app/data/config.json

@@ -50,7 +50,7 @@ spec:
             - name: CREDENTIAL_BROKER_NAMESPACE
               value: "sandbox"
             - name: CREDENTIAL_BROKER_KEK_FILE
-              value: "/run/secrets/credential-broker/KEK"
+              value: "/run/secrets/credential-broker-kek/KEK"
             - name: GITHUB_APP_ID
               valueFrom:
                 secretKeyRef:
@@ -104,6 +104,9 @@ spec:
             - name: secrets
               mountPath: /run/secrets/credential-broker
               readOnly: true
+            - name: kek
+              mountPath: /run/secrets/credential-broker-kek
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -113,7 +116,12 @@ spec:
             secretName: credential-broker-secret
             defaultMode: 0440
             items:
-              - key: KEK
-                path: KEK
               - key: GITHUB_APP_PRIVATE_KEY
                 path: GITHUB_APP_PRIVATE_KEY
+        - name: kek
+          secret:
+            secretName: credential-broker-kek
+            defaultMode: 0440
+            items:
+              - key: KEK
+                path: KEK

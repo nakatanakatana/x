@@ -15,6 +15,3 @@ spec:
     - secretKey: HUGGING_FACE_HUB_TOKEN
       remoteRef:
         key: huggingface/token
-    - secretKey: API_KEY
-      remoteRef:
-        key: strata/API_KEY

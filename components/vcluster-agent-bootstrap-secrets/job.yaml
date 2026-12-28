@@ -1,0 +1,75 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agent-sandbox-bootstrap-secrets
+  namespace: agent-sandbox-system
+  labels:
+    app: agent-sandbox-bootstrap-secrets
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: agent-sandbox-bootstrap-secrets
+    spec:
+      serviceAccountName: agent-sandbox-bootstrap-secrets
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bootstrap
+          image: alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
+          command:
+            - /bin/sh
+            - -eu
+            - -c
+          args:
+            - |
+              # 1. sandbox-control <-> sandbox-router Ed25519 scoped-token key pair
+              if kubectl get secret sandbox-router-signing-key -n agent-sandbox-system >/dev/null 2>&1; then
+                kubectl get secret sandbox-router-signing-key -n agent-sandbox-system \
+                  -o jsonpath='{.data.ROUTER_SCOPED_TOKEN_PRIVATE_KEY}' | base64 -d > /tmp/priv.pem
+              else
+                openssl genpkey -algorithm ED25519 -out /tmp/priv.pem
+                kubectl create secret generic sandbox-router-signing-key -n agent-sandbox-system \
+                  --from-file=ROUTER_SCOPED_TOKEN_PRIVATE_KEY=/tmp/priv.pem
+              fi
+
+              if ! kubectl get secret sandbox-router-verification-keys-auto -n agent-sandbox-system >/dev/null 2>&1; then
+                PUB_B64URL="$(openssl pkey -in /tmp/priv.pem -pubout -outform DER | tail -c 32 | base64 | tr '+/' '-_' | tr -d '=\n')"
+                printf '{"keys":[{"kid":"sandbox-control","publicKey":"%s"}]}' "${PUB_B64URL}" > /tmp/verification-keys.json
+                kubectl create secret generic sandbox-router-verification-keys-auto -n agent-sandbox-system \
+                  --from-file=verification-keys.json=/tmp/verification-keys.json
+              fi
+              rm -f /tmp/priv.pem /tmp/verification-keys.json
+
+              # 2. credential-broker SQLite KEK (32-byte hex)
+              if ! kubectl get secret credential-broker-kek -n proxy >/dev/null 2>&1; then
+                KEK="$(openssl rand -hex 32)"
+                kubectl create secret generic credential-broker-kek -n proxy \
+                  --from-literal="KEK=${KEK}"
+              fi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
