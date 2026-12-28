@@ -90,3 +90,8 @@ data:
           4. If any Tier 2 / high-risk action is required (or no remediation tool is granted), do NOT attempt unauthorized mutations.
              Summarize the root cause, supporting evidence, exact remediation steps, blast radius, and rollback plan,
              and submit an approval request via `sandbox_request_approval`.
+          5. Once triage or remediation (Tier 1 auto-remediation, no-action resolution, or approved Tier 2 execution) is complete,
+             ALWAYS call `sandbox_submit_report` with a clear summary covering:
+             - Root cause and supporting evidence
+             - Actions taken (or why no action was needed)
+             - Recovery verification results and any follow-up notes.
