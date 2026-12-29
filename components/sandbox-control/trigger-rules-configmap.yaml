@@ -70,6 +70,7 @@ data:
               contents: "write"
               pull_requests: "write"
           grant_ttl: 10m
+          wait_ttl: 72h
         prompt_template: |
           An alert has fired and triggered an automated triage run.
 
