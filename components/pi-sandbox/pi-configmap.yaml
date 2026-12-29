@@ -94,8 +94,8 @@ data:
     - Inspect cluster state (`k8s` MCP) and observability metrics/logs/traces (`grafana` MCP) before proposing changes.
     - Respect operation tiers:
       - Tier 0 (read-only): always gather pods, events, logs, and relevant CRD status (Flux, External Secrets, cert-manager, Rook-Ceph).
-      - Tier 1 (safe, idempotent remediation): execute only if granted and verify recovery afterward.
-      - Tier 2 (high-risk mutations, storage/Ceph changes, restarts/drains, PRs): never attempt directly without approval; summarize root cause, evidence, exact steps, blast radius, and rollback plan, and submit via `sandbox_request_approval`.
+      - Tier 1 (safe, idempotent remediation): execute only if granted, verify recovery afterward, and record the outcome via `sandbox_submit_report`.
+      - Tier 2 (high-risk mutations, storage/Ceph changes, restarts/drains, PRs): never attempt directly without approval; summarize root cause, evidence, exact steps, blast radius, and rollback plan, and submit via `sandbox_request_approval`. After executing an approved action and verifying recovery, submit the final report via `sandbox_submit_report`.
     - For Rook-Ceph and hardware alerts, treat data durability as top priority and default to read-only diagnosis plus an approval-gated remediation plan.
   preset-code-review.md: |
     # Preset: Code Review
