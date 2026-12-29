@@ -43,7 +43,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nostr-relay
-          image: ghcr.io/nakatanakatana/nostr-relay:0.21.2@sha256:9e565335e62af2efca8e5fcd5afcdd481797869b472707bc5d8a9be9709175e0
+          image: ghcr.io/nakatanakatana/nostr-relay:0.21.3@sha256:f218b5990eb2ac2d5eda3e96520d5a0247bf33c989474eb110178297fc879d57
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
