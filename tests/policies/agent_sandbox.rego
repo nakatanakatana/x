@@ -478,7 +478,7 @@ violations contains violation if {
 violations contains violation if {
 	resource := input.resources[_]
 	object.get(resource.document, "kind", "") == "RoleBinding"
-	resource_namespace(resource.document) != "sandbox"
+	not (resource_namespace(resource.document) in {"sandbox", "agent-sandbox-system"})
 	subject := object.get(resource.document, "subjects", [])[index]
 	sandbox_control_service_account_subject(subject)
 
@@ -486,7 +486,23 @@ violations contains violation if {
 		"policy": "sandbox-control-rbac-must-be-namespace-scoped",
 		"resource": resource_ref(resource.document),
 		"path": sprintf("subjects[%d]", [index]),
-		"message": "RoleBinding for ServiceAccount/sandbox-control must be in namespace sandbox",
+		"message": "RoleBinding for ServiceAccount/sandbox-control must be in namespace sandbox or agent-sandbox-system",
+	}
+}
+
+violations contains violation if {
+	resource := input.resources[_]
+	sandbox_control_role(resource.document)
+	resource_namespace(resource.document) == "agent-sandbox-system"
+	rule := object.get(resource.document, "rules", [])[rule_index]
+	res := object.get(rule, "resources", [])[_]
+	not (res in {"cronjobs", "jobs"})
+
+	violation := {
+		"policy": "sandbox-control-rbac-must-be-namespace-scoped",
+		"resource": resource_ref(resource.document),
+		"path": sprintf("rules[%d].resources", [rule_index]),
+		"message": sprintf("Role for sandbox-control in agent-sandbox-system may only grant cronjobs/jobs access, got %q", [res]),
 	}
 }
 

@@ -5,5 +5,6 @@ resources:
   - pvc.yaml
   - trigger-rules-configmap.yaml
   - deployment.yaml
+  - renovate-review-cronjob.yaml
   - service.yaml
   - ingress.yaml

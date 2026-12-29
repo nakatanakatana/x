@@ -124,3 +124,18 @@ data:
     1. Review the full diff and linked tests before commenting.
     2. Separate blocking issues (bugs, security, data loss) from optional suggestions.
     3. Provide concrete, minimal fix examples for each blocking issue.
+  skill-renovate-review.md: |
+    ---
+    name: renovate-review
+    description: Review non-auto-merged or CI-failing Renovate PRs, assess breaking changes, and prepare minimal follow-up commits on the Renovate branch.
+    ---
+
+    # Renovate PR Review Skill
+
+    1. Inspect the PR diff, release notes summary in the PR body, and CI check-run status.
+    2. Check breaking changes against how the dependency is actually used in the repository:
+       - `nakatanakatana/x`: check Helm values, CRDs, Kustomize patches, and OPA policies (`tests/policies/`).
+       - `nakatanakatana/mytools`: check Go API changes (`go test ./...`), `sqlc` generated code, and TypeScript builds (`npm run build && npm test`).
+       - `nakatanakatana/feed-reader`: check build/test scripts and runtime config compatibility.
+    3. When follow-up changes are needed, verify them locally on the Renovate PR branch (`head_branch`) before requesting Mode B approval to push to that branch.
+    4. Never merge PRs automatically; leave the final merge decision to the operator.
