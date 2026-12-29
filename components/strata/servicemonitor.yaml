@@ -16,8 +16,11 @@ spec:
     - port: http
       path: /metrics
       interval: 15s
+      params:
+        format:
+          - prometheus
       authorization:
         type: Bearer
         credentials:
-          name: strata-secret
+          name: strata-api-key
           key: API_KEY
