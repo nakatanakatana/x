@@ -19,3 +19,10 @@ spec:
           port: 3000
         - protocol: TCP
           port: 3128
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agent-sandbox-system
+      ports:
+        - protocol: TCP
+          port: 3000

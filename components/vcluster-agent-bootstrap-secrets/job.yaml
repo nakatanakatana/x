@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: agent-sandbox-bootstrap-secrets-v2
+  name: agent-sandbox-bootstrap-secrets-v3
   namespace: agent-sandbox-system
   labels:
     app: agent-sandbox-bootstrap-secrets
@@ -112,6 +112,19 @@ spec:
                 KEK="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
                 kubectl create secret generic credential-broker-kek -n proxy \
                   --from-literal="KEK=${KEK}"
+              fi
+
+              # 3. pi-durable-runner <-> sandbox-control <-> credential-broker shared runner token
+              if kubectl get secret pi-durable-runner-token -n agent-sandbox-system >/dev/null 2>&1; then
+                RUNNER_TOKEN="$(kubectl get secret pi-durable-runner-token -n agent-sandbox-system -o jsonpath='{.data.RUNNER_AUTH_TOKEN}' | base64 -d)"
+              else
+                RUNNER_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+                kubectl create secret generic pi-durable-runner-token -n agent-sandbox-system \
+                  --from-literal="RUNNER_AUTH_TOKEN=${RUNNER_TOKEN}"
+              fi
+              if ! kubectl get secret pi-durable-runner-token -n proxy >/dev/null 2>&1; then
+                kubectl create secret generic pi-durable-runner-token -n proxy \
+                  --from-literal="RUNNER_AUTH_TOKEN=${RUNNER_TOKEN}"
               fi
           securityContext:
             allowPrivilegeEscalation: false

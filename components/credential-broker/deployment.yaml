@@ -73,6 +73,11 @@ spec:
                 secretKeyRef:
                   name: credential-broker-secret
                   key: SLACK_CLIENT_SECRET
+            - name: RUNNER_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pi-durable-runner-token
+                  key: RUNNER_AUTH_TOKEN
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
