@@ -299,3 +299,59 @@ spec:
         replicaRef:
           name: sandbox-control-db-replica
         syncInterval: 10s
+---
+apiVersion: litestream.mytools.nakatanakatana.app/v1alpha1
+kind: LitestreamReplica
+metadata:
+  name: pi-durable-runner-db-replica
+  namespace: agent
+spec:
+  replica:
+    type: s3
+    s3:
+      endpoint: http://storage:8010
+      bucket: sandbox-control
+      path: pi-durable/sessions.db
+      credentials:
+        accessKeyID:
+          secretKeyRef:
+            name: sandbox-control-storage
+            key: access_key
+        secretAccessKey:
+          secretKeyRef:
+            name: sandbox-control-storage
+            key: access_secret
+---
+apiVersion: litestream.mytools.nakatanakatana.app/v1alpha1
+kind: Litestream
+metadata:
+  name: pi-durable-runner-db
+  namespace: agent
+spec:
+  image:
+    repository: litestream/litestream
+    tag: 0.5.17
+    digest: sha256:4b02b9859a6b6b4087d8b8944e15f7e984bd7957cba322bbeee38b0e27b9656a
+    pullPolicy: IfNotPresent
+  injection:
+    targetContainer: pi-durable-runner
+    volume: data
+    podSecurityContext:
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+    containerSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+  databases:
+    - name: sessions
+      path: /var/lib/pi-durable/sessions.db
+      restore:
+        replicaRef:
+          name: pi-durable-runner-db-replica
+        ifDatabaseExists: skip
+        ifReplicaMissing: skip
+        integrityCheck: quick
+      replicate:
+        replicaRef:
+          name: pi-durable-runner-db-replica
+        syncInterval: 10s

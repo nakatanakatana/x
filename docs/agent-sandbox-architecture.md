@@ -169,14 +169,25 @@ Both templates require node affinity `network != slow` and set `PTY_SUPERVISOR_I
   - **GitHub**: Per-sandbox GitHub App Installation Token or user OAuth / Device Flow token.
   - **Slack**: Rotating Slack OAuth v2 token refreshed on demand via `SLACK_CLIENT_ID` / `SLACK_CLIENT_SECRET`.
   - **Grafana**: Grant/profile authorization for the keyless read-only `grafana-mcp-agent`.
+  - **Kubernetes (`k8s`)**: Grant authorization for `k8s-ops-mcp` with per-tool allowlists (`allowed_tools`) and namespace scoping (`x-k8s-allowed-namespaces`).
   - **GCP**: Workload Identity Federation (OIDC JWT → STS → downscoped GCP access token).
+  - **Runner Auth (`pi-durable-runner`)**: In addition to pod-IP sandbox resolution, `extAuthz` accepts requests from the trusted `pi-durable-runner` carrying a constant-time verified `X-Runner-Token` and `X-Runner-Sandbox-ID` (both stripped before forwarding upstream), enforcing the exact same per-Run grants and Mode B TTL escalations.
 - **Admin API (`:9002`)**: Reachable only from `agent-sandbox-system` (`sandbox-control`) for `GET/PUT/DELETE /v1/sandboxes/{sandbox_id}/grants/{provider}` and sandbox cleanup.
 
-### 6. `bifrost` (`proxy`), `strata` (host `strata`), and Keyless `grafana-mcp-agent` (host `monitoring`)
+### 6. `bifrost` (`proxy`), `strata` (host `strata`), `grafana-mcp-agent` (host `monitoring`), and `k8s-ops-mcp` (host `agent`)
 
 - **`bifrost`** ([components/bifrost](../components/bifrost/kustomization.yaml)): Central LLM gateway in `proxy` (`:8080`, Tailscale Ingress `llm-proxy`). Inference auth is disabled for internal sandboxes while admin UI requires `BIFROST_ADMIN_USERNAME` / `BIFROST_ADMIN_PASSWORD`. Forwards `x-opencode-session` to `openai` (`https://opencode.ai/inference/go` with `OPENCODE_API_KEY`) and routes local models to `strata` (`http://strata.proxy.svc.cluster.local:8000` with `STRATA_API_KEY`).
 - **`strata`** ([components/strata/deployment.yaml](../components/strata/deployment.yaml)): Runs on the host cluster in `strata` with one AMD GPU serving `NemoChonk-Nano-95B-A7B` (`nemochonk-ultra`), replicated into `vcluster-agent` as `proxy/strata`.
 - **`grafana-mcp-agent`** (host `monitoring`): Dedicated read-only Grafana MCP instance authenticated to Grafana via a Kubernetes Projected ServiceAccount Token (`audience: grafana`, verified by Grafana `[auth.jwt]` as `Viewer` — no static API key), replicated into `vcluster-agent` as `proxy/grafana-mcp`.
+- **`k8s-ops-mcp`** ([components/k8s-ops-mcp/](../components/k8s-ops-mcp/kustomization.yaml)): Runs on the host cluster in `agent` with least-privilege RBAC (no `secrets` access), replicated into `vcluster-agent` as `proxy/k8s-ops-mcp` and fronted by `agentgateway` (`/mcp/k8s`). Provides tiered Kubernetes/Flux/ESO/cert-manager/Ceph operations (Tier 0 read-only, Tier 1 safe remediation, Tier 2 approval-gated mutations).
+
+### 7. `pi-durable-runner` (`agent-sandbox-system`)
+
+- **`pi-durable-runner`** ([components/pi-durable-runner/](../components/pi-durable-runner/kustomization.yaml)): Always-on TypeScript durable agent worker built on `@earendil-works/pi-durable` with SQLite WAL storage (`/var/lib/pi-durable/sessions.db`, continuously replicated to S3 via `litestream-controller`).
+- Decouples durable conversation/execution state from transient Sandbox Pods:
+  - LLM calls go through `bifrost`; MCP calls (`/mcp/k8s`, `/mcp/grafana`, `/mcp/github`, `/mcp/approval`) go through `agentgateway` + `credential-broker` using the Run's grants.
+  - Approval waits (`waiting_approval`), operator steering (`whenBusy: 'steer'`), and live event timelines survive worker restarts and multi-day waits with zero sandbox CPU/memory consumption.
+  - When code edits, builds, or tests are required, `pi-durable-runner` lazily acquires a `pi-ephemeral` sandbox via `sandbox-control` and delegates `bash`/`read`/`write`/`edit` calls over HTTP via `sandbox-router` to `pty-supervisor` (`POST /exec`, `/fs/read`, `/fs/write`), preserving all `sandbox` OPA invariants (no `pods/exec`, no SA token, default-deny egress).
 
 ## Network Isolation and Security
 
@@ -207,19 +218,27 @@ The `sandbox` namespace enforces Pod Security Standards `baseline` and warns on 
 
 ## Secret Management
 
-Secrets are stored in 1Password (`ClusterSecretStore/1password-sdk`) and synced into the host `agent` namespace by External Secrets Operator. `vcluster-agent` mirrors only the four Secrets below via `sync.fromHost.secrets.mappings.byName` (zero Secrets are synced into the `sandbox` namespace):
+External credentials (GitHub App, Slack OAuth, Bifrost API keys, S3 storage credentials) are stored in 1Password (`ClusterSecretStore/1password-sdk`) and synced into the host `agent` namespace by External Secrets Operator. Cluster-internal secrets are generated idempotently at deploy time by Bootstrap Jobs (`components/agent-bootstrap-secrets` on the host cluster and `components/vcluster-agent-bootstrap-secrets` inside `vcluster-agent`) with zero 1Password dependency. Zero Secrets are synced into the `sandbox` namespace:
 
-| Host Secret (`agent` ns) | vCluster Target | Consumer | Keys |
+| Secret | Source | Consumer | Keys |
 | --- | --- | --- | --- |
-| `bifrost-secret` | `proxy/bifrost-secret` | `bifrost` | `OPENCODE_API_KEY`, `BIFROST_ADMIN_USERNAME`, `BIFROST_ADMIN_PASSWORD`, `STRATA_API_KEY` |
-| `credential-broker-secret` | `proxy/credential-broker-secret` | `credential-broker` | `KEK`, `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`, `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` |
-| `sandbox-control-secret` | `agent-sandbox-system/sandbox-control-secret` | `sandbox-control` | `GITHUB_APP_CLIENT_ID`, `ROUTER_SCOPED_TOKEN_PRIVATE_KEY` |
-| `sandbox-router-verification-keys` | `agent-sandbox-system/sandbox-router-verification-keys` | `sandbox-router` | `verification-keys.json` (public Ed25519 key set only) |
+| `bifrost-secret` | ExternalSecret (`agent` → `proxy`) | `bifrost` | `OPENCODE_API_KEY`, `BIFROST_ADMIN_USERNAME`, `BIFROST_ADMIN_PASSWORD` |
+| `bifrost-strata-api-key` / `strata-api-key-auto` | Host Bootstrap Job (`agent-bootstrap-secrets`) | `bifrost` / `strata` | `STRATA_API_KEY` / `API_KEY` |
+| `sandbox-control-alertmanager-webhook` / `mimir-alertmanager-sandbox-webhook-auto` | Host Bootstrap Job (`agent-bootstrap-secrets`) | `sandbox-control` / `mimir-alertmanager` | `ALERTMANAGER_HOOK_ID`, `ALERTMANAGER_HOOK_TOKEN` |
+| `credential-broker-secret` | ExternalSecret (`agent` → `proxy`) | `credential-broker` | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY`, `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` |
+| `credential-broker-kek` | vCluster Bootstrap Job (`vcluster-agent-bootstrap-secrets`) | `credential-broker` | `KEK` |
+| `pi-durable-runner-token` | vCluster Bootstrap Job (`vcluster-agent-bootstrap-secrets`) | `pi-durable-runner` / `credential-broker` | `RUNNER_AUTH_TOKEN` |
+| `sandbox-control-secret` | ExternalSecret (`agent` → `agent-sandbox-system`) | `sandbox-control` | `GITHUB_APP_CLIENT_ID`, `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` |
+| `sandbox-control-storage` / `pi-durable-runner-storage` | ExternalSecret (`agent`) | `litestream` sidecars | `access_key`, `access_secret` |
+| `sandbox-router-signing-key` / `sandbox-router-verification-keys-auto` | vCluster Bootstrap Job (`vcluster-agent-bootstrap-secrets`) | `sandbox-control` / `sandbox-router` | `ROUTER_SCOPED_TOKEN_PRIVATE_KEY` / `verification-keys.json` (Ed25519 keypair) |
 
-## Storage and Snapshots
+## Storage, Backups, and Snapshots
 
 - **`pi-persistent`**: Provisions a single `20Gi` `ReadWriteOnce` PVC (`rook-ceph-block`) mounted at `/workspace` (`subPath: workspace`) and `/home/pi` (`subPath: home`) so workspace files, `pi` sessions, and OSC 7577 resume state survive suspend/resume and checkpoint forks.
-- **Control & broker state**: `credential-broker-data` (`1Gi`, `proxy`) persists encrypted grants/OAuth tokens; `sandbox-control-data` (`1Gi`, `agent-sandbox-system`) persists auto-generated VAPID keys and Web Push subscriptions.
+- **Control, broker, and durable runner state**:
+  - `credential-broker-data` (`1Gi`, `proxy`) persists encrypted grants/OAuth tokens.
+  - `sandbox-control-data` (`1Gi`, `agent-sandbox-system`) persists VAPID keys, Web Push subscriptions, and `automation.db` (SQLite WAL), continuously backed up to S3 via host `litestream-controller` (`Litestream/agent/sandbox-control-db`).
+  - `pi-durable-runner-data` (`2Gi`, `agent-sandbox-system`) persists durable agent sessions (`sessions.db`, SQLite WAL), continuously backed up to S3 via host `litestream-controller` (`Litestream/agent/pi-durable-runner-db`).
 - **VolumeSnapshots**: [clusters/home/resources/ceph-snapshot-class.yaml](../clusters/home/resources/ceph-snapshot-class.yaml) defines `VolumeSnapshotClass/rook-ceph-rbd-snapshot` (`deletionPolicy: Delete`), mirrored into `vcluster-agent` so `sandbox-control` can create, fork, and delete workspace checkpoints.
 
 ## Policy Testing
@@ -253,7 +272,11 @@ go test ./tests -run TestAgentSandboxPolicies
 | [clusters/vcluster-agent/ingress.yaml](../clusters/vcluster-agent/ingress.yaml) | Tailscale Ingress (`llm-proxy`) for `bifrost` |
 | [components/agent-sandbox/kustomization.yaml](../components/agent-sandbox/kustomization.yaml) | `kubernetes-sigs/agent-sandbox` controller and `sandbox-router` |
 | [components/pi-sandbox/](../components/pi-sandbox/kustomization.yaml) | `SandboxTemplate` (`pi-ephemeral` / `pi-persistent`), `SandboxWarmPool`, `pi-config`, NetworkPolicies |
-| [components/sandbox-control/](../components/sandbox-control/kustomization.yaml) | `sandbox-control` Deployment, PVC, Service, Ingress, RBAC |
+| [components/sandbox-control/](../components/sandbox-control/kustomization.yaml) | `sandbox-control` Deployment, PVC, Service, Ingress, RBAC, Trigger Rules ConfigMap |
+| [components/pi-durable-runner/](../components/pi-durable-runner/kustomization.yaml) | `pi-durable-runner` Deployment, PVC, Service (Litestream-backed durable agent worker) |
+| [components/k8s-ops-mcp/](../components/k8s-ops-mcp/kustomization.yaml) | Host-side tiered Kubernetes/Flux/ESO/cert-manager/Ceph MCP server |
+| [components/agent-bootstrap-secrets/](../components/agent-bootstrap-secrets/kustomization.yaml) | Host Bootstrap Job auto-generating Alertmanager webhook & Strata API key Secrets |
+| [components/vcluster-agent-bootstrap-secrets/](../components/vcluster-agent-bootstrap-secrets/kustomization.yaml) | vCluster Bootstrap Job auto-generating Router Ed25519 keys, Broker KEK, and Runner auth token |
 | [components/agentgateway/](../components/agentgateway/kustomization.yaml) | `agentgateway` Deployment, ConfigMap, Service, NetworkPolicy |
 | [components/credential-broker/](../components/credential-broker/kustomization.yaml) | `credential-broker` Deployment, PVC, Service, RBAC, NetworkPolicy |
 | [components/bifrost/](../components/bifrost/kustomization.yaml) | `bifrost` LLM gateway Deployment, Service, and configuration |

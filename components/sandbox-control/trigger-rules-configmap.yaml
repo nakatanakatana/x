@@ -8,6 +8,7 @@ data:
     rules:
       - name: mimir-alerts
         enabled: true
+        runner: pi-durable
         match:
           source: alertmanager
           event_type: alert.firing

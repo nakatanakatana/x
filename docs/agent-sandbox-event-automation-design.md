@@ -301,13 +301,15 @@ All 104 rules currently configured in Mimir fall into four categories:
 
 ### Rollout Phases
 
-1. **Phase 1 — Generic Trigger Engine + Mimir Read-Only Triage**:
-   - Implement Dynamic Hooks, Trigger Rules, `Run` UI, `pty-supervisor` `POST /prompt`, and Alertmanager parser.
-   - Deploy `k8s-ops-mcp` with Tier 0 read-only tools and wire Mimir Alertmanager `webhook_configs`.
-   - Outcome: All 104 Mimir alerts trigger automated investigation, runbook drafting, and Web Push notification.
-2. **Phase 2 — Tier 1 Safe Auto-Remediation**:
-   - Add Tier 1 tools (`flux_reconcile`, `eso_force_sync`) to `k8s-ops-mcp` and enable them in `mimir-alerts` `initial_grants`.
-3. **Phase 3 — Approval Gate UI & Mode B Grant Escalation (Tier 2)**:
-   - Implement `Approval` workflow, Web Push approval links, per-tool approval checkboxes, TTL grant escalation, immediate revoke, and Tier 2 tools in `k8s-ops-mcp`.
-4. **Phase 4 — Additional Event Sources (Ongoing)**:
-   - Add Flux Notification, CronJobs, GitHub Webhooks, or Slack Socket Mode by adding thin adapters (when external) and new Trigger Rules without modifying the core orchestration plane.
+1. **Phase 1 — Generic Trigger Engine + Mimir Read-Only Triage** *(Implemented)*:
+   - Dynamic Hooks, Trigger Rules, `Run` UI, `pty-supervisor` `POST /prompt`, Alertmanager parser, and `k8s-ops-mcp` Tier 0 tools.
+2. **Phase 2 — Tier 1 Safe Auto-Remediation** *(Implemented)*:
+   - Tier 1 tools (`flux_reconcile`, `eso_force_sync`) enabled in `mimir-alerts` `initial_grants`, plus `sandbox_submit_report` for post-remediation reports persisted to `runs.summary_md` (backed up via Litestream).
+3. **Phase 3 — Approval Gate UI & Mode B Grant Escalation (Tier 2)** *(Implemented)*:
+   - `Approval` workflow, Web Push approval links, per-tool approval checkboxes, TTL grant escalation, `escalated_permissions` (GitHub read→write escalation), immediate revoke, Tier 2 tools in `k8s-ops-mcp`, and 72h approval-wait suspend/resume with automatic sandbox recreation.
+4. **Phase 4 — Durable Execution Engine (`pi-durable-runner`)** *(Implemented)*:
+   - Introduces a central TypeScript durable worker (`@earendil-works/pi-durable` + SQLite WAL + Litestream) that decouples conversation/execution state from transient Sandbox Pods:
+     - **MCP-only runs** execute directly from `pi-durable-runner` via `agentgateway` + `credential-broker` (authenticated via `X-Runner-Token` + `X-Runner-Sandbox-ID`) with zero Sandbox Pod startup overhead.
+     - **Approval waits & Steering**: Durable checkpoints survive multi-day waits and worker restarts; operators can watch live event timelines on `/runs/<id>` and inject mid-flight steering instructions (`whenBusy: 'steer'`).
+     - **Code changes / PRs with build & test verification**: `pi-durable-runner` lazily acquires a `pi-ephemeral` sandbox via `sandbox-control` and delegates `bash`, `read`, `write`, and `edit` tools over HTTP via `sandbox-router` to `pty-supervisor` (`POST /exec`, `/fs/read`, `/fs/write`), preserving all `sandbox` OPA security invariants.
+   - Rules opt in via `runner: pi-durable` (defaulting to `sandbox` for backward compatibility).

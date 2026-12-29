@@ -36,7 +36,7 @@ spec:
                       - slow
       containers:
         - name: credential-broker
-          image: ghcr.io/nakatanakatana/credential-broker:0.21.3@sha256:e46c244d378ac32a27bf0045260b3b41bb923ae50f86a2e2488477639990e693
+          image: ghcr.io/nakatanakatana/credential-broker:0.21.4@sha256:5b450f0bc7834246291592fe7497df351fdbe00d6b38d1a73ebd815f90845808
           ports:
             - name: grpc
               containerPort: 9001
@@ -73,6 +73,11 @@ spec:
                 secretKeyRef:
                   name: credential-broker-secret
                   key: SLACK_CLIENT_SECRET
+            - name: RUNNER_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pi-durable-runner-token
+                  key: RUNNER_AUTH_TOKEN
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
