@@ -80,6 +80,12 @@
         "rancher/k3s-upgrade"
       ],
       "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-k3s(?<build>\\d+)$"
+    },
+    {
+      "matchPackageNames": [
+        "ghcr.io/niko1221/strata"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-rocm-gfx120x$"
     }
   ],
   "kubernetes": {
