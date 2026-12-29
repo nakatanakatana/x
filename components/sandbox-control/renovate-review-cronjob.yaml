@@ -1,0 +1,194 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: renovate-review-poller
+  namespace: agent-sandbox-system
+  labels:
+    app: renovate-review-poller
+    sandbox-control.nakatanakatana.app/triggerable: "true"
+spec:
+  schedule: "*/15 * * * *"
+  timeZone: Asia/Tokyo
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 180
+      template:
+        metadata:
+          labels:
+            app: renovate-review-poller
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            # Stage 1: Lightweight pre-filter (no LLM invoked when 0 PRs qualify).
+            # Add more "owner/repo" entries to REPOS (and trigger-rules-configmap.yaml) to onboard additional repos.
+            - name: check-renovate-prs
+              image: alpine/k8s:1.38.0@sha256:458c9a0c7d1d2b41405b932f03a55d0564b303d29ef65b6e7fbfdd0c989b47a9
+              env:
+                - name: REPOS
+                  value: "nakatanakatana/x nakatanakatana/mytools nakatanakatana/feed-reader"
+                - name: MIN_AGE_SECONDS
+                  value: "120"
+              command:
+                - /bin/sh
+                - -eu
+                - -c
+                - |
+                  : > /work/events.jsonl
+                  now=$(date -u +%s)
+                  for repo in $REPOS; do
+                    prs=$(curl -fsSL \
+                      -H "Accept: application/vnd.github+json" \
+                      -H "X-GitHub-Api-Version: 2022-11-28" \
+                      "https://api.github.com/repos/${repo}/pulls?state=open&per_page=100" || echo "[]")
+
+                    echo "$prs" | jq -c '
+                      .[]
+                      | select(.draft == false)
+                      | select(
+                          ((.user.login // "" | ascii_downcase) == "renovate[bot]")
+                          or ((.user.login // "" | ascii_downcase) == "app/renovate")
+                          or ((.head.ref // "") | startswith("renovate/"))
+                        )
+                    ' | while IFS= read -r pr; do
+                      pr_num=$(echo "$pr" | jq -r '.number')
+                      sha=$(echo "$pr" | jq -r '.head.sha')
+                      created_epoch=$(echo "$pr" | jq -r '.created_at | fromdateiso8601')
+                      auto_merge=$(echo "$pr" | jq -r 'if .auto_merge == null then "false" else "true" end')
+                      age=$((now - created_epoch))
+
+                      manual_review="false"
+                      if [ "$auto_merge" = "false" ] && [ "$age" -ge "$MIN_AGE_SECONDS" ]; then
+                        manual_review="true"
+                      fi
+
+                      failed_checks=$(curl -fsSL \
+                        -H "Accept: application/vnd.github+json" \
+                        -H "X-GitHub-Api-Version: 2022-11-28" \
+                        "https://api.github.com/repos/${repo}/commits/${sha}/check-runs?per_page=100" \
+                        | jq -c '[.check_runs[]? | select(.status == "completed") | select((.conclusion // "" | ascii_downcase) | IN("failure", "timed_out", "action_required")) | .name]' \
+                        || echo "[]")
+
+                      ci_failed="false"
+                      if [ "$(echo "$failed_checks" | jq 'length')" -gt 0 ]; then
+                        ci_failed="true"
+                      fi
+
+                      if [ "$manual_review" != "true" ] && [ "$ci_failed" != "true" ]; then
+                        continue
+                      fi
+
+                      reason="manual_review"
+                      severity="warning"
+                      if [ "$ci_failed" = "true" ] && [ "$manual_review" = "true" ]; then
+                        reason="manual_review+ci_failed"
+                        severity="high"
+                      elif [ "$ci_failed" = "true" ]; then
+                        reason="ci_failed"
+                        severity="high"
+                      fi
+
+                      jq -nc \
+                        --arg repo "$repo" \
+                        --arg reason "$reason" \
+                        --arg severity "$severity" \
+                        --argjson auto_merge "$auto_merge" \
+                        --argjson ci_failed "$ci_failed" \
+                        --argjson failed_checks "$failed_checks" \
+                        --argjson pr "$pr" \
+                        '{
+                          source: "github",
+                          event_type: "renovate.needs_review",
+                          dedupe_key: ("github:renovate:" + $repo + "#" + ($pr.number | tostring) + ":" + $pr.head.sha),
+                          title: ("[" + $repo + "#" + ($pr.number | tostring) + "] " + $pr.title),
+                          severity: $severity,
+                          scope: {
+                            repo: $repo,
+                            pr_number: ($pr.number | tostring),
+                            head_branch: $pr.head.ref,
+                            base_branch: $pr.base.ref,
+                            head_sha: $pr.head.sha,
+                            reason: $reason
+                          },
+                          payload: {
+                            repo: $repo,
+                            pr_number: $pr.number,
+                            title: $pr.title,
+                            html_url: $pr.html_url,
+                            body: (($pr.body // "")[0:4000]),
+                            head_ref: $pr.head.ref,
+                            head_sha: $pr.head.sha,
+                            base_ref: $pr.base.ref,
+                            author: ($pr.user.login // ""),
+                            auto_merge_enabled: $auto_merge,
+                            ci_failed: $ci_failed,
+                            failed_checks: $failed_checks,
+                            reason: $reason,
+                            created_at: $pr.created_at,
+                            updated_at: $pr.updated_at
+                          }
+                        }' >> /work/events.jsonl
+                    done
+                  done
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+          containers:
+            # Stage 2: Dispatches events only when /work/events.jsonl is non-empty.
+            - name: trigger
+              image: ghcr.io/nakatanakatana/sandbox-control:0.21.5@sha256:9916ac46ed5b47577ac85e6d6ff0c2d14a8777c321df94f1703ebc4ac4dbea14
+              args:
+                - trigger
+              env:
+                - name: TRIGGER_URL
+                  value: "http://sandbox-control.agent-sandbox-system.svc.cluster.local:8080/internal/rules/renovate-review/events?skip_if_seen=true"
+                - name: TRIGGER_EVENTS_FILE
+                  value: "/work/events.jsonl"
+                - name: RUNNER_AUTH_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: pi-durable-runner-token
+                      key: RUNNER_AUTH_TOKEN
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 100m
+                  memory: 64Mi
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+                  readOnly: true
+          volumes:
+            - name: work
+              emptyDir: {}

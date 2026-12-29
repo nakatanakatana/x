@@ -97,3 +97,97 @@ data:
              - Root cause and supporting evidence
              - Actions taken (or why no action was needed)
              - Recovery verification results and any follow-up notes.
+
+      - name: renovate-review
+        enabled: true
+        runner: pi-durable
+        match:
+          source: github
+          event_type: renovate.needs_review
+        close_on:
+          event_type: renovate.closed
+        dedupe:
+          window: 24h
+          coalesce_window: 30s
+          max_concurrent: 2
+        sandbox:
+          template: pi-ephemeral
+          preset: code-review
+          skills:
+            - git-review
+            - renovate-review
+          ttl: 30m
+        initial_grants:
+          github:
+            repositories:
+              - "nakatanakatana/x"
+              - "nakatanakatana/mytools"
+              - "nakatanakatana/feed-reader"
+            permissions:
+              contents: "read"
+              pull_requests: "read"
+              checks: "read"
+              actions: "read"
+            allowed_tools:
+              - "get_*"
+              - "list_*"
+          k8s:
+            # Read-only cluster inspection for verifying live versions/CRDs during infra major upgrades.
+            allowed_tools:
+              - "k8s_get_pods"
+              - "k8s_get_workloads"
+              - "k8s_get_nodes"
+              - "k8s_get_services"
+              - "k8s_get_storage"
+              - "k8s_get_certificates"
+              - "k8s_get_external_secrets"
+              - "flux_status"
+              - "ceph_status_readonly"
+        approval_policy:
+          # All GitHub writes (pushing follow-up commits to the Renovate PR branch and posting PR comments)
+          # require explicit Mode B human approval.
+          allowed_escalation:
+            github:
+              - "push_files"
+              - "create_or_update_file"
+              - "add_issue_comment"
+              - "create_pull_request_review"
+          escalated_permissions:
+            github:
+              contents: "write"
+              pull_requests: "write"
+          grant_ttl: 10m
+          wait_ttl: 72h
+        prompt_template: |
+          A Renovate Pull Request requires automated review (not auto-merged or CI failed).
+
+          - Title: {{ .title }}
+          - Severity: {{ .severity }}
+          - Scope: {{ .scope }}
+          - Dedupe Key: {{ .dedupe_key }}
+
+          PR Metadata:
+          ```json
+          {{ .payload_json }}
+          ```
+
+          Instructions:
+          1. Inspect the PR diff, changed files, PR description, and any failed CI check runs using read-only `github` MCP tools.
+          2. Check upstream breaking changes, deprecations, schema/CRD changes, or migration requirements relevant to this repository.
+             For `nakatanakatana/x` infrastructure upgrades, you may also inspect live cluster state with read-only `k8s` MCP tools.
+          3. If code or manifest adjustments are needed (e.g. CI failure or breaking-change migration):
+             - Use `sandbox_exec` (`pi-ephemeral`) to clone the repository, checkout the Renovate PR branch (`head_branch`),
+               prototype the minimal fix, and run local verification tests (e.g. `go test`, `npm test`, `kustomize build`, `opa test`).
+             - Do NOT attempt unauthorized pushes or PR comments before approval.
+             - Submit a Mode B approval request via `sandbox_request_approval` detailing:
+               - Root cause / breaking changes found
+               - Exact proposed commit changes to push directly onto the Renovate PR branch (`head_branch`) and/or PR review comment to post
+               - Local test verification results and rollback plan
+               - Minimal `requested_grants` (e.g. `github`: `["push_files", "add_issue_comment"]` or `["add_issue_comment"]`).
+          4. If no code changes are required and you only want to deliver the review summary:
+             - If posting a review comment on GitHub is helpful, request approval for `github: ["add_issue_comment"]`, OR
+             - Save the complete review report directly via `sandbox_submit_report` so the operator can read it in sandbox-control and decide whether to merge.
+          5. Once review or approved follow-up push/comment is complete, ALWAYS call `sandbox_submit_report` with:
+             - Dependency change summary & breaking-change assessment
+             - CI status and local verification results
+             - Changes pushed to the Renovate PR branch (if any) and merge recommendation / caveats.
