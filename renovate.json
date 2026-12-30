@@ -48,10 +48,10 @@
       "allowedVersions": "<1.37.0"
     },
     {
-      "groupName": "obsidian-clippings-feed",
+      "groupName": "nakatanakatana",
       "matchPackageNames": [
-        "ghcr.io/nakatanakatana/livesync-bridge",
-        "ghcr.io/nakatanakatana/obsidian-clippings-feed"
+        "/^ghcr\\.io\\/nakatanakatana\\//",
+        "nakatanakatana/mytools"
       ]
     },
     {
