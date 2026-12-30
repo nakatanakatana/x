@@ -109,7 +109,7 @@ spec:
                         '{
                           source: "github",
                           event_type: "renovate.needs_review",
-                          dedupe_key: ("github:renovate:" + $repo + "#" + ($pr.number | tostring) + ":" + $pr.head.sha),
+                          dedupe_key: ("github:renovate:" + $repo + "#" + ($pr.number | tostring) + ":" + $reason + ":" + $pr.title),
                           title: ("[" + $repo + "#" + ($pr.number | tostring) + "] " + $pr.title),
                           severity: $severity,
                           scope: {
