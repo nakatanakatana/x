@@ -109,7 +109,7 @@ data:
         dedupe:
           window: 24h
           coalesce_window: 30s
-          max_concurrent: 2
+          max_concurrent: 3
         sandbox:
           template: pi-ephemeral
           preset: code-review
