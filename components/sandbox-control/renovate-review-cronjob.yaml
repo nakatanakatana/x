@@ -39,6 +39,17 @@ spec:
                   value: "nakatanakatana/x nakatanakatana/mytools nakatanakatana/feed-reader"
                 - name: MIN_AGE_SECONDS
                   value: "120"
+                - name: CREDENTIAL_BROKER_URL
+                  value: "http://credential-broker.proxy.svc.cluster.local:9002"
+                - name: GITHUB_API_BASE
+                  value: "http://agentgateway.proxy.svc.cluster.local:3000/github-api"
+                - name: POLLER_SANDBOX_ID
+                  value: "renovate-review-poller"
+                - name: RUNNER_AUTH_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: pi-durable-runner-token
+                      key: RUNNER_AUTH_TOKEN
               command:
                 - /bin/sh
                 - -eu
@@ -46,11 +57,48 @@ spec:
                 - |
                   : > /work/events.jsonl
                   now=$(date -u +%s)
+
+                  # Provision a short-lived read-only GitHub grant so GitHub API calls go through
+                  # agentgateway /github-api/ with GitHub App auth (5,000 req/hr instead of 60 req/hr).
+                  grant_body=$(jq -nc --arg repos "$REPOS" '{
+                    owner: "automation",
+                    repositories: ($repos | split(" ") | map(select(length > 0))),
+                    permissions: {
+                      contents: "read",
+                      pull_requests: "read",
+                      checks: "read"
+                    },
+                    ttl_seconds: 300
+                  }')
+                  if ! curl -fsSL -X PUT \
+                    -H "Content-Type: application/json" \
+                    -d "$grant_body" \
+                    "${CREDENTIAL_BROKER_URL}/v1/grants/${POLLER_SANDBOX_ID}/github" >/dev/null; then
+                    echo "WARN: failed to register credential-broker grant; falling back to unauthenticated api.github.com" >&2
+                    GITHUB_API_BASE="https://api.github.com"
+                  fi
+
+                  gh_get() {
+                    if [ "$GITHUB_API_BASE" = "https://api.github.com" ]; then
+                      curl -fsSL \
+                        -H "Accept: application/vnd.github+json" \
+                        -H "X-GitHub-Api-Version: 2022-11-28" \
+                        "${GITHUB_API_BASE}$1"
+                    else
+                      curl -fsSL \
+                        -H "Accept: application/vnd.github+json" \
+                        -H "X-GitHub-Api-Version: 2022-11-28" \
+                        -H "x-runner-token: ${RUNNER_AUTH_TOKEN}" \
+                        -H "x-runner-sandbox-id: ${POLLER_SANDBOX_ID}" \
+                        "${GITHUB_API_BASE}$1"
+                    fi
+                  }
+
                   for repo in $REPOS; do
-                    prs=$(curl -fsSL \
-                      -H "Accept: application/vnd.github+json" \
-                      -H "X-GitHub-Api-Version: 2022-11-28" \
-                      "https://api.github.com/repos/${repo}/pulls?state=open&per_page=100" || echo "[]")
+                    if ! prs=$(gh_get "/repos/${repo}/pulls?state=open&per_page=100"); then
+                      echo "ERROR: failed to list PRs for ${repo}" >&2
+                      continue
+                    fi
 
                     echo "$prs" | jq -c '
                       .[]
@@ -61,23 +109,19 @@ spec:
                           or ((.head.ref // "") | startswith("renovate/"))
                         )
                     ' | while IFS= read -r pr; do
-                      pr_num=$(echo "$pr" | jq -r '.number')
                       sha=$(echo "$pr" | jq -r '.head.sha')
-                      created_epoch=$(echo "$pr" | jq -r '.created_at | fromdateiso8601')
                       auto_merge=$(echo "$pr" | jq -r 'if .auto_merge == null then "false" else "true" end')
-                      age=$((now - created_epoch))
+                      manual_review=$(echo "$pr" | jq -r --argjson now "$now" --argjson min_age "$MIN_AGE_SECONDS" '
+                        if (.auto_merge == null) and (($now - (.created_at | fromdateiso8601)) >= $min_age)
+                        then "true" else "false" end
+                      ')
 
-                      manual_review="false"
-                      if [ "$auto_merge" = "false" ] && [ "$age" -ge "$MIN_AGE_SECONDS" ]; then
-                        manual_review="true"
+                      if checks_raw=$(gh_get "/repos/${repo}/commits/${sha}/check-runs?per_page=100"); then
+                        failed_checks=$(echo "$checks_raw" | jq -c '[.check_runs[]? | select(.status == "completed") | select((.conclusion // "" | ascii_downcase) | IN("failure", "timed_out", "action_required")) | .name]')
+                      else
+                        echo "WARN: failed to fetch check-runs for ${repo}@${sha}" >&2
+                        failed_checks="[]"
                       fi
-
-                      failed_checks=$(curl -fsSL \
-                        -H "Accept: application/vnd.github+json" \
-                        -H "X-GitHub-Api-Version: 2022-11-28" \
-                        "https://api.github.com/repos/${repo}/commits/${sha}/check-runs?per_page=100" \
-                        | jq -c '[.check_runs[]? | select(.status == "completed") | select((.conclusion // "" | ascii_downcase) | IN("failure", "timed_out", "action_required")) | .name]' \
-                        || echo "[]")
 
                       ci_failed="false"
                       if [ "$(echo "$failed_checks" | jq 'length')" -gt 0 ]; then
