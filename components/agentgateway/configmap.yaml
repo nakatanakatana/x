@@ -160,6 +160,21 @@ data:
                   - host: api.github.com:443
                     policies:
                       backendTLS: {}
+              - name: llm-bifrost
+                matches:
+                  - path:
+                      pathPrefix: /llm/
+                policies:
+                  extAuthz:
+                    host: credential-broker.proxy.svc.cluster.local:9001
+                    protocol:
+                      grpc: {}
+                    failureMode: deny
+                  urlRewrite:
+                    path:
+                      prefix: /
+                backends:
+                  - host: bifrost.proxy.svc.cluster.local:8080
       - port: 3128
         listeners:
           - name: connect-proxy

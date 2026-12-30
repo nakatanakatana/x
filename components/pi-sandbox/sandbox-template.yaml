@@ -100,5 +100,9 @@ spec:
           emptyDir:
             sizeLimit: 2Gi
         - name: pi-config
-          configMap:
-            name: pi-config
+          projected:
+            sources:
+              - configMap:
+                  name: pi-config
+              - configMap:
+                  name: pi-models
