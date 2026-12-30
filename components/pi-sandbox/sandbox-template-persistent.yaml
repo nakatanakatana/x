@@ -99,8 +99,12 @@ spec:
               readOnly: true
       volumes:
         - name: pi-config
-          configMap:
-            name: pi-config
+          projected:
+            sources:
+              - configMap:
+                  name: pi-config
+              - configMap:
+                  name: pi-models
         - name: pi-runtime
           downwardAPI:
             items:

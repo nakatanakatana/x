@@ -70,16 +70,6 @@ spec:
               kubernetes.io/metadata.name: proxy
           podSelector:
             matchLabels:
-              app: bifrost
-      ports:
-        - protocol: TCP
-          port: 8080
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: proxy
-          podSelector:
-            matchLabels:
               app: agentgateway
       ports:
         - protocol: TCP

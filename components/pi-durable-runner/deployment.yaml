@@ -52,8 +52,8 @@ spec:
               value: "8085"
             - name: DATA_DIR
               value: "/var/lib/pi-durable"
-            - name: BIFROST_URL
-              value: "http://bifrost.proxy.svc.cluster.local:8080/v1"
+            - name: MODELS_CONFIG_PATH
+              value: "/etc/pi-models/models.json"
             - name: BIFROST_MODEL
               value: "deepseek-v4.1-flash"
             - name: AGENTGATEWAY_URL
@@ -95,9 +95,15 @@ spec:
               mountPath: /var/lib/pi-durable
             - name: tmp
               mountPath: /tmp
+            - name: pi-models
+              mountPath: /etc/pi-models
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: pi-durable-runner-data
         - name: tmp
           emptyDir: {}
+        - name: pi-models
+          configMap:
+            name: pi-models

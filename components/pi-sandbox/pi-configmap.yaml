@@ -7,47 +7,6 @@ data:
   gitconfig: |
     [url "http://agentgateway.proxy.svc.cluster.local:3000/github/"]
       insteadOf = https://github.com/
-  models.json: |
-    {
-      "providers": {
-        "bifrost": {
-          "baseUrl": "http://bifrost.proxy.svc.cluster.local:8080/v1",
-          "api": "openai-completions",
-          "apiKey": "unused-proxied-by-bifrost",
-          "headers": {
-            "x-bf-lh-sandbox-id": "$SANDBOX_ID",
-            "x-bf-lh-sandbox-template": "$SANDBOX_TEMPLATE",
-            "x-opencode-session": "$SANDBOX_ID"
-          },
-          "compat": {
-            "supportsDeveloperRole": false,
-            "supportsStore": false
-          },
-          "models": [
-            {
-              "id": "deepseek-v4.1-flash",
-              "name": "deepseek-v4.1-flash"
-            },
-            {
-              "id": "glm-5.3-flash",
-              "name": "glm-5.3-flash"
-            },
-            {
-              "id": "hy4-flash-free",
-              "name": "hy4-flash-free"
-            },
-            {
-              "id": "deepseek-v4.1-flash-free",
-              "name": "deepseek-v4.1-flash-free"
-            },
-            {
-              "id": "strata/nemochonk-ultra",
-              "name": "NemoChonk-Nano-95B-A7B Ultra (Strata)"
-            }
-          ]
-        }
-      }
-    }
   mcp.json: |
     {
       "mcpServers": {

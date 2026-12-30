@@ -143,8 +143,8 @@ Both templates require node affinity `network != slow` and set `PTY_SUPERVISOR_I
   - Supervises `pi` inside a PTY with a 64KiB scrollback ring buffer and serves an embedded offline xterm.js v6 + FitAddon web terminal (`GET /`, `GET /ws/pty`, `GET /status`, `GET/POST /profile`, `GET /static/`) with `Ctrl+Shift+C`/`Ctrl+Shift+V`/`Cmd+C`, write-only OSC 52 clipboard support, and OSC 7501 tab title badges.
   - Parses **OSC 7501** (`working`/`idle`/`done`/`blocked`/`error`) to compute `can_suspend` and **OSC 7577** (validated with `SHA-256(body + ":" + OSC7577_TOKEN)`, ±60s window, and `argv[0]` allowlist `pi`) to persist session resume state atomically in `~/.local/state/pty-supervisor/resume.json`.
   - Syncs `/etc/pi/{models,mcp,settings}.json` (expanding `$SANDBOX_ID` and `$SANDBOX_TEMPLATE` in `models.json`) and composes `~/.pi/agent/AGENTS.md` and `~/.pi/agent/skills/` from the ConfigMap base, selected preset, and optional extra instructions.
-- **Configuration ([components/pi-sandbox/pi-configmap.yaml](../components/pi-sandbox/pi-configmap.yaml))**:
-  - `models.json`: Routes LLM requests directly to `http://bifrost.proxy.svc.cluster.local:8080/v1`, sending `x-bf-lh-sandbox-id`, `x-bf-lh-sandbox-template`, and `x-opencode-session` headers, with `compat: { supportsDeveloperRole: false, supportsStore: false }`. Default model: `bifrost/deepseek-v4.1-flash` (with `glm-5.3-flash`, `hy4-flash-free`, `deepseek-v4.1-flash-free`, and local `strata/nemochonk-ultra`).
+- **Configuration ([components/pi-sandbox/pi-configmap.yaml](../components/pi-sandbox/pi-configmap.yaml) & [components/llm-models/models.json](../components/llm-models/models.json))**:
+  - `models.json`: Shared single source of truth (`components/llm-models`) mounted into both `pi-sandbox` (`namespace: sandbox`, projected into `/etc/pi/models.json`) and `pi-durable-runner` (`namespace: agent-sandbox-system`, `/etc/pi-models/models.json`). Routes LLM requests through `http://agentgateway.proxy.svc.cluster.local:3000/llm/v1` with `compat: { supportsDeveloperRole: false, supportsStore: false }`. Default model: `bifrost/deepseek-v4.1-flash` (with `glm-5.3-flash`, `hy4-flash-free`, `deepseek-v4.1-flash-free`, and local `strata/nemochonk-ultra`). `x-opencode-session` and `x-bf-lh-sandbox-id` are injected authoritatively at the proxy layer by `credential-broker`.
   - `mcp.json`: Configures Streamable HTTP MCP endpoints on `http://agentgateway.proxy.svc.cluster.local:3000/mcp/{github,grafana,gcp,slack}`.
   - `gitconfig`: Rewrites `https://github.com/` to `http://agentgateway.proxy.svc.cluster.local:3000/github/` via `GIT_CONFIG_GLOBAL=/etc/pi/gitconfig` so Git works without TLS MITM.
   - `AGENTS.md`, `preset-*.md`, and `skill-*.md`: Base agent guidelines, role presets (`infra-ops`, `code-review`), and skill catalog (`k8s-debug`, `git-review`).
@@ -154,9 +154,9 @@ Both templates require node affinity `network != slow` and set `PTY_SUPERVISOR_I
 
 [components/agentgateway](../components/agentgateway/kustomization.yaml) runs standalone `agentgateway` (`v1.8.1`) with two listeners and no TLS MITM:
 
-- **L7 MCP & Git/API Gateway (`:3000`)**:
+- **L7 MCP, LLM & Git/API Gateway (`:3000`)**:
   - Enforces Envoy `extAuthz` v3 against `credential-broker.proxy.svc.cluster.local:9001` with `failureMode: deny`.
-  - Routes `/mcp/github` (`https://api.githubcopilot.com/mcp/`), `/mcp/grafana` (`http://grafana-mcp.proxy.svc.cluster.local/`), `/mcp/gcp`, `/mcp/slack` (`https://mcp.slack.com/mcp`), `/github/*` (`https://github.com`), and `/github-api/*` (`https://api.github.com`).
+  - Routes `/mcp/github` (`https://api.githubcopilot.com/mcp/`), `/mcp/grafana` (`http://grafana-mcp.proxy.svc.cluster.local/`), `/mcp/gcp`, `/mcp/slack` (`https://mcp.slack.com/mcp`), `/github/*` (`https://github.com`), `/github-api/*` (`https://api.github.com`), and `/llm/*` (`http://bifrost.proxy.svc.cluster.local:8080/`, with `x-opencode-session` and `x-bf-lh-sandbox-id` injected by `credential-broker`).
 - **TLS Passthrough `CONNECT` Proxy (`:3128`)**:
   - Permits `CONNECT :443` only to allowlisted package registries (`proxy.golang.org`, `sum.golang.org`, `storage.googleapis.com`, `registry.npmjs.org`, `pypi.org`, `files.pythonhosted.org`, `crates.io`, `static.crates.io`, `index.crates.io`).
 
