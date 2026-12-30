@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nostr-client
-          image: ghcr.io/nakatanakatana/nostr-client:0.21.10@sha256:79daa0073bcb21f3ff2e71d133da9652a0e5bd7112e79ce1577703fde43aa88c
+          image: ghcr.io/nakatanakatana/nostr-client:0.21.11@sha256:3fe28bd106c29f9375ffca69d68f619b49d13207b91fa82ed660ebdfa9d52dcb
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
