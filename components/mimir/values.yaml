@@ -159,7 +159,7 @@ compactor:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       memory: 1Gi
   persistentVolume:
@@ -171,7 +171,7 @@ distributor:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       memory: 1Gi
 ingester:
@@ -179,7 +179,7 @@ ingester:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 512Mi
     limits:
       memory: 1Gi
   zoneAwareReplication:
@@ -201,7 +201,7 @@ query_frontend:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       memory: 1Gi
 query_scheduler:
@@ -217,7 +217,7 @@ ruler:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 256Mi
     limits:
       memory: 1Gi
 store_gateway:
@@ -225,7 +225,7 @@ store_gateway:
   resources:
     requests:
       cpu: 50m
-      memory: 128Mi
+      memory: 768Mi
     limits:
       memory: 1Gi
   zoneAwareReplication:
