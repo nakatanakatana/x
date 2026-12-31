@@ -117,7 +117,78 @@ spec:
         }
         NS="$(params.APP_NAME)-pr-$(params.PR_NUMBER)"
         HOST="${NS}-preview.nakatanakatana.app"
-        IMAGE="localhost:30500/$(params.APP_NAME):pr-$(params.PR_NUMBER)-$(params.COMMIT_SHA)"
+        TAG="pr-$(params.PR_NUMBER)-$(params.COMMIT_SHA)"
+        IMAGE="localhost:30500/$(params.APP_NAME):${TAG}"
+        REGISTRY_URL="http://zot-registry.tekton-workspace.svc.cluster.local:5000"
+
+        IMAGE_ARCHS=$(python3 - "${REGISTRY_URL}" "$(params.APP_NAME)" "${TAG}" <<'PYEOF'
+        import json
+        import sys
+        import urllib.request
+
+        registry, repo, tag = sys.argv[1], sys.argv[2], sys.argv[3]
+        accept = ", ".join([
+            "application/vnd.oci.image.index.v1+json",
+            "application/vnd.docker.distribution.manifest.list.v2+json",
+            "application/vnd.oci.image.manifest.v1+json",
+            "application/vnd.docker.distribution.manifest.v2+json",
+        ])
+
+        def fetch_json(url, accept_header=None):
+            headers = {}
+            if accept_header:
+                headers["Accept"] = accept_header
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+
+        def arch_from_manifest(manifest):
+            config = manifest.get("config") or {}
+            digest = config.get("digest")
+            if not digest:
+                return None
+            cfg = fetch_json(f"{registry}/v2/{repo}/blobs/{digest}")
+            arch = cfg.get("architecture")
+            if arch and arch != "unknown":
+                return arch
+            return None
+
+        doc = fetch_json(f"{registry}/v2/{repo}/manifests/{tag}", accept)
+        archs = set()
+        manifests = doc.get("manifests")
+        if isinstance(manifests, list):
+            for entry in manifests:
+                annotations = entry.get("annotations") or {}
+                if annotations.get("vnd.docker.reference.type") == "attestation-manifest":
+                    continue
+                platform = entry.get("platform") or {}
+                arch = platform.get("architecture")
+                if arch and arch != "unknown":
+                    archs.add(arch)
+                elif entry.get("digest"):
+                    sub = fetch_json(f"{registry}/v2/{repo}/manifests/{entry['digest']}", accept)
+                    sub_arch = arch_from_manifest(sub)
+                    if sub_arch:
+                        archs.add(sub_arch)
+        else:
+            arch = arch_from_manifest(doc)
+            if arch:
+                archs.add(arch)
+
+        if not archs:
+            raise SystemExit(f"error: failed to detect image architecture for {repo}:{tag}")
+
+        for arch in sorted(archs):
+            print(arch)
+        PYEOF
+        )
+
+        ARCH_COUNT=$(printf '%s\n' "${IMAGE_ARCHS}" | wc -l | tr -d ' ')
+        IMAGE_ARCH=""
+        if [ "${ARCH_COUNT}" -eq 1 ]; then
+          IMAGE_ARCH="${IMAGE_ARCHS}"
+        fi
+        echo "info: detected image architectures for $(params.APP_NAME):${TAG}: $(printf '%s' "${IMAGE_ARCHS}" | tr '\n' ' ')" >&2
 
         cat <<EOF | kubectl apply -f -
         apiVersion: v1
@@ -135,6 +206,13 @@ spec:
         if [ -n "$(params.KUSTOMIZE_PATH)" ]; then
           kubectl apply -n "${NS}" -k "$(workspaces.source.path)/$(params.KUSTOMIZE_PATH)"
           kubectl set image -n "${NS}" "deployment/$(params.APP_NAME)" "$(params.APP_NAME)=${IMAGE}"
+          if [ -n "${IMAGE_ARCH}" ]; then
+            kubectl patch deployment "$(params.APP_NAME)" -n "${NS}" --type=merge \
+              -p "{\"spec\":{\"template\":{\"spec\":{\"nodeSelector\":{\"kubernetes.io/arch\":\"${IMAGE_ARCH}\"}}}}}"
+          else
+            kubectl patch deployment "$(params.APP_NAME)" -n "${NS}" --type=merge \
+              -p '{"spec":{"template":{"spec":{"nodeSelector":{"kubernetes.io/arch":null}}}}}'
+          fi
         else
           ANNOTATIONS=""
           if [ -n "$(params.LITESTREAM_INJECT)" ]; then
@@ -142,6 +220,12 @@ spec:
                 litestream.mytools.nakatanakatana.app/inject: $(params.LITESTREAM_INJECT)
                 litestream.mytools.nakatanakatana.app/target-container: $(params.APP_NAME)
                 litestream.mytools.nakatanakatana.app/volume: data"
+          fi
+          NODE_SELECTOR=""
+          if [ -n "${IMAGE_ARCH}" ]; then
+            NODE_SELECTOR="
+              nodeSelector:
+                kubernetes.io/arch: ${IMAGE_ARCH}"
           fi
 
           cat <<EOF | kubectl apply -f -
@@ -165,7 +249,7 @@ spec:
               labels:
                 app: $(params.APP_NAME)
             spec:
-              automountServiceAccountToken: false
+              automountServiceAccountToken: false${NODE_SELECTOR}
               securityContext:
                 fsGroup: 65532
                 runAsNonRoot: true
