@@ -17,7 +17,8 @@ Follow the bundled `obra/superpowers` skills (`using-superpowers`, `brainstormin
      - `nakatanakatana/x`: `kustomize build clusters/vcluster-agent > /dev/null` and `go test -count=1 -run TestAgentSandboxPolicies ./tests/...`
      - `nakatanakatana/feed-reader`: project test/build scripts
 4. **Hard-Gate (Mode B Approval — immediately before Push / PR)**:
-   - Only after local implementation and verification pass, and right before making any remote GitHub write (branch creation, push, PR creation, or PR comment), submit a Mode B approval request via `mcp_call_tool` (`/mcp/approval:sandbox_request_approval`) with a concise summary of changes, exact verification results, and rollback plan, requesting only the minimal GitHub write tools required (e.g. `create_branch`, `push_files`, `create_pull_request`).
+   - Only after local implementation and verification pass, and right before making any remote GitHub write (branch creation, push, PR creation/update, or PR comment), submit a Mode B approval request via `mcp_call_tool` (`/mcp/approval:sandbox_request_approval`) with a concise summary of changes, exact verification results, and rollback plan, requesting only the minimal GitHub write tools required (e.g. `create_branch`, `push_files`, `create_pull_request`, `update_pull_request`).
+   - Write all GitHub PR titles, PR descriptions, PR comments, and commit messages in English.
    - Prefer squashing each PR to a single clean commit unless the operator asks otherwise.
    - Never merge PRs automatically; leave merge approval to the operator.
    - If a GitHub write tool fails due to authorization or grant TTL expiration, do NOT stop or abandon the task—re-request approval via `/mcp/approval:sandbox_request_approval` with the current progress and remaining steps.
