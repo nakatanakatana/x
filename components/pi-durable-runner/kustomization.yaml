@@ -4,3 +4,8 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - service.yaml
+configMapGenerator:
+  - name: pi-durable-presets
+    namespace: agent-sandbox-system
+    files:
+      - preset-superpowers.md
