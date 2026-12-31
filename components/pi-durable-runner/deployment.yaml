@@ -54,6 +54,10 @@ spec:
               value: "/var/lib/pi-durable"
             - name: MODELS_CONFIG_PATH
               value: "/etc/pi-models/models.json"
+            - name: SKILLS_DIRS
+              value: "/opt/superpowers/skills"
+            - name: PRESETS_DIR
+              value: "/etc/pi-presets"
             - name: BIFROST_MODEL
               value: "deepseek-v4.1-flash"
             - name: AGENTGATEWAY_URL
@@ -98,6 +102,9 @@ spec:
             - name: pi-models
               mountPath: /etc/pi-models
               readOnly: true
+            - name: pi-presets
+              mountPath: /etc/pi-presets
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -107,3 +114,6 @@ spec:
         - name: pi-models
           configMap:
             name: pi-models
+        - name: pi-presets
+          configMap:
+            name: pi-durable-presets
