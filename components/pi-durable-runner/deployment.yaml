@@ -42,7 +42,7 @@ spec:
                       - slow
       containers:
         - name: pi-durable-runner
-          image: ghcr.io/nakatanakatana/pi-durable-runner:0.21.13@sha256:3edd25676950550927e0837ce2399ca16c7339ca3dcb124cf12cc7cbe1f083f6
+          image: ghcr.io/nakatanakatana/pi-durable-runner:0.21.14@sha256:e299a8b33c630297439589aa826363aaee5baaf51b3d463ea0a90caf12e43092
           ports:
             - name: http
               containerPort: 8085
