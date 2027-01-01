@@ -203,7 +203,7 @@ spec:
           containers:
             # Stage 2: Dispatches events only when /work/events.jsonl is non-empty.
             - name: trigger
-              image: ghcr.io/nakatanakatana/sandbox-control:0.21.17@sha256:46d536746ff57c5de06924109bf81e2e23ed3c11195169882f88de365739ef0e
+              image: ghcr.io/nakatanakatana/sandbox-control:0.21.18@sha256:9af591c9cb5f16e45623a19199922bd0b20d441bb0287915162b38540f263efe
               args:
                 - trigger
               env:
