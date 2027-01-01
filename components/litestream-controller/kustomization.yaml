@@ -1,7 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - https://github.com/nakatanakatana/mytools//config/litestream-controller/default?ref=v0.21.17
+  - https://github.com/nakatanakatana/mytools//config/litestream-controller/default?ref=v0.21.18
 images:
   - name: ghcr.io/nakatanakatana/litestream-controller
-    newTag: 0.21.17@sha256:3e57cb047dd1ac31437d2255bd37ded8128d18722ac708c9cbad3e052e87f3df
+    newTag: 0.21.18@sha256:88d1bedd139963ba6dba897326694d640305d2caa0ba91567e25538a01379538
