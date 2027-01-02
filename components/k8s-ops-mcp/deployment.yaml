@@ -44,6 +44,8 @@ spec:
               value: ":8000"
             - name: K8S_OPS_MCP_MAX_TIER
               value: "2"
+            - name: K8S_OPS_MCP_DISABLE_LOCALHOST_PROTECTION
+              value: "true"
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

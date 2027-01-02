@@ -50,6 +50,11 @@ spec:
                     secretKeyRef:
                       name: pi-durable-runner-token
                       key: RUNNER_AUTH_TOKEN
+                - name: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: credential-broker-admin-token
+                      key: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
               command:
                 - /bin/sh
                 - -eu
@@ -72,8 +77,9 @@ spec:
                   }')
                   if ! curl -fsSL -X PUT \
                     -H "Content-Type: application/json" \
+                    -H "Authorization: Bearer ${CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN}" \
                     -d "$grant_body" \
-                    "${CREDENTIAL_BROKER_URL}/v1/grants/${POLLER_SANDBOX_ID}/github" >/dev/null; then
+                    "${CREDENTIAL_BROKER_URL}/v1/sandboxes/${POLLER_SANDBOX_ID}/grants/github" >/dev/null; then
                     echo "WARN: failed to register credential-broker grant; falling back to unauthenticated api.github.com" >&2
                     GITHUB_API_BASE="https://api.github.com"
                   fi
@@ -208,7 +214,7 @@ spec:
                 - trigger
               env:
                 - name: TRIGGER_URL
-                  value: "http://sandbox-control.agent-sandbox-system.svc.cluster.local:8080/internal/rules/renovate-review/events?skip_if_seen=true"
+                  value: "http://sandbox-control-internal.agent-sandbox-system.svc.cluster.local:8081/internal/rules/renovate-review/events?skip_if_seen=true"
                 - name: TRIGGER_EVENTS_FILE
                   value: "/work/events.jsonl"
                 - name: RUNNER_AUTH_TOKEN
@@ -216,6 +222,11 @@ spec:
                     secretKeyRef:
                       name: pi-durable-runner-token
                       key: RUNNER_AUTH_TOKEN
+                - name: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: credential-broker-admin-token
+                      key: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

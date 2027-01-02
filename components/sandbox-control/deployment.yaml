@@ -47,6 +47,9 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+            - name: internal
+              containerPort: 8081
+              protocol: TCP
           env:
             - name: DISABLE_POD_EXEC
               value: "true"
@@ -62,6 +65,13 @@ spec:
               value: "10s"
             - name: CREDENTIAL_BROKER_ADMIN_URL
               value: "http://credential-broker.proxy.svc.cluster.local:9002"
+            - name: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-admin-token
+                  key: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
+            - name: SANDBOX_CONTROL_INTERNAL_HTTP_ADDR
+              value: ":8081"
             - name: SANDBOX_ROUTER_SCOPED_TOKEN_PRIVATE_KEY_PATH
               value: "/etc/sandbox-control/router-signing.key"
             - name: GITHUB_APP_CLIENT_ID

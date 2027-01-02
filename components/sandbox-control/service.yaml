@@ -15,6 +15,20 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: sandbox-control-internal
+  namespace: agent-sandbox-system
+spec:
+  type: ClusterIP
+  selector:
+    app: sandbox-control
+  ports:
+    - name: internal
+      port: 8081
+      targetPort: internal
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: sandbox-control-webhook
   namespace: agent-sandbox-system
 spec:
@@ -24,4 +38,4 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: http
+      targetPort: internal
