@@ -34,7 +34,7 @@ spec:
                       - slow
       containers:
         - name: k8s-ops-mcp
-          image: ghcr.io/nakatanakatana/k8s-ops-mcp:0.21.18@sha256:aa155f197716eaeddfd3f434f277209cb473adad17b4da9aecc400bc5c3baa40
+          image: ghcr.io/nakatanakatana/k8s-ops-mcp:0.21.19@sha256:f009352f16d296d9ac42f84ca6d386608b21f64c18874bff842307c50f33b501
           ports:
             - name: http
               containerPort: 8000
