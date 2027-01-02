@@ -39,8 +39,8 @@ spec:
                   value: "nakatanakatana/x nakatanakatana/mytools nakatanakatana/feed-reader"
                 - name: MIN_AGE_SECONDS
                   value: "120"
-                - name: CREDENTIAL_BROKER_URL
-                  value: "http://credential-broker.proxy.svc.cluster.local:9002"
+                - name: SANDBOX_CONTROL_INTERNAL_URL
+                  value: "http://sandbox-control-internal.agent-sandbox-system.svc.cluster.local:8081"
                 - name: GITHUB_API_BASE
                   value: "http://agentgateway.proxy.svc.cluster.local:3000/github-api"
                 - name: POLLER_SANDBOX_ID
@@ -50,11 +50,6 @@ spec:
                     secretKeyRef:
                       name: pi-durable-runner-token
                       key: RUNNER_AUTH_TOKEN
-                - name: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
-                  valueFrom:
-                    secretKeyRef:
-                      name: credential-broker-admin-token
-                      key: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
               command:
                 - /bin/sh
                 - -eu
@@ -63,24 +58,20 @@ spec:
                   : > /work/events.jsonl
                   now=$(date -u +%s)
 
-                  # Provision a short-lived read-only GitHub grant so GitHub API calls go through
-                  # agentgateway /github-api/ with GitHub App auth (5,000 req/hr instead of 60 req/hr).
-                  grant_body=$(jq -nc --arg repos "$REPOS" '{
-                    owner: "automation",
+                  # Provision a short-lived read-only GitHub grant via sandbox-control's internal
+                  # endpoint so this CronJob never needs CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN or
+                  # direct access to credential-broker:9002.
+                  grant_body=$(jq -nc --arg sandbox_id "$POLLER_SANDBOX_ID" --arg repos "$REPOS" '{
+                    sandbox_id: $sandbox_id,
                     repositories: ($repos | split(" ") | map(select(length > 0))),
-                    permissions: {
-                      contents: "read",
-                      pull_requests: "read",
-                      checks: "read"
-                    },
                     ttl_seconds: 300
                   }')
-                  if ! curl -fsSL -X PUT \
+                  if ! curl -fsSL -X POST \
                     -H "Content-Type: application/json" \
-                    -H "Authorization: Bearer ${CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN}" \
+                    -H "X-Runner-Token: ${RUNNER_AUTH_TOKEN}" \
                     -d "$grant_body" \
-                    "${CREDENTIAL_BROKER_URL}/v1/sandboxes/${POLLER_SANDBOX_ID}/grants/github" >/dev/null; then
-                    echo "WARN: failed to register credential-broker grant; falling back to unauthenticated api.github.com" >&2
+                    "${SANDBOX_CONTROL_INTERNAL_URL}/internal/poller/github-grant" >/dev/null; then
+                    echo "WARN: failed to register poller grant via sandbox-control; falling back to unauthenticated api.github.com" >&2
                     GITHUB_API_BASE="https://api.github.com"
                   fi
 
@@ -222,11 +213,6 @@ spec:
                     secretKeyRef:
                       name: pi-durable-runner-token
                       key: RUNNER_AUTH_TOKEN
-                - name: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
-                  valueFrom:
-                    secretKeyRef:
-                      name: credential-broker-admin-token
-                      key: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
