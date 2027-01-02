@@ -30,7 +30,7 @@ spec:
                       - slow
       containers:
         - name: pi
-          image: ghcr.io/nakatanakatana/pi-sandbox:0.21.18@sha256:767263e46f9b63776a9fab4187c33256c835d35ad4ee59fd14ad1266146ca013
+          image: ghcr.io/nakatanakatana/pi-sandbox:0.21.19@sha256:b092cadadac10cb3e9166b9bfa261b66a5e9fea2d784c9e14aea7cfcacfb899c
           workingDir: /workspace
           ports:
             - name: http

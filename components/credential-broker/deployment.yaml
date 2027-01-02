@@ -36,7 +36,7 @@ spec:
                       - slow
       containers:
         - name: credential-broker
-          image: ghcr.io/nakatanakatana/credential-broker:0.21.18@sha256:7bc0100904fee15703db499b79b68e5c48f8762ae8f053869959c86e178f4fdd
+          image: ghcr.io/nakatanakatana/credential-broker:0.21.19@sha256:727f11dfdf70870268e13dad8fd3c6e3e2b33a07aaf48009a7e27dc73d45111c
           ports:
             - name: grpc
               containerPort: 9001
