@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: agent-sandbox-bootstrap-secrets-v3
+  name: agent-sandbox-bootstrap-secrets-v4
   namespace: agent-sandbox-system
   labels:
     app: agent-sandbox-bootstrap-secrets
@@ -125,6 +125,19 @@ spec:
               if ! kubectl get secret pi-durable-runner-token -n proxy >/dev/null 2>&1; then
                 kubectl create secret generic pi-durable-runner-token -n proxy \
                   --from-literal="RUNNER_AUTH_TOKEN=${RUNNER_TOKEN}"
+              fi
+
+              # 4. credential-broker Admin API <-> sandbox-control shared Bearer token
+              if kubectl get secret credential-broker-admin-token -n proxy >/dev/null 2>&1; then
+                BROKER_ADMIN_TOKEN="$(kubectl get secret credential-broker-admin-token -n proxy -o jsonpath='{.data.CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN}' | base64 -d)"
+              else
+                BROKER_ADMIN_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+                kubectl create secret generic credential-broker-admin-token -n proxy \
+                  --from-literal="CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN=${BROKER_ADMIN_TOKEN}"
+              fi
+              if ! kubectl get secret credential-broker-admin-token -n agent-sandbox-system >/dev/null 2>&1; then
+                kubectl create secret generic credential-broker-admin-token -n agent-sandbox-system \
+                  --from-literal="CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN=${BROKER_ADMIN_TOKEN}"
               fi
           securityContext:
             allowPrivilegeEscalation: false

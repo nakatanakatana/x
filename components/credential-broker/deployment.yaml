@@ -78,6 +78,11 @@ spec:
                 secretKeyRef:
                   name: pi-durable-runner-token
                   key: RUNNER_AUTH_TOKEN
+            - name: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: credential-broker-admin-token
+                  key: CREDENTIAL_BROKER_ADMIN_AUTH_TOKEN
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

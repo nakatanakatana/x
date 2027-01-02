@@ -87,7 +87,7 @@ data:
                       targets:
                         - name: approval
                           mcp:
-                            host: http://sandbox-control.agent-sandbox-system.svc.cluster.local:8080/mcp/approval
+                            host: http://sandbox-control-internal.agent-sandbox-system.svc.cluster.local:8081/mcp/approval
               - name: gcp-mcp
                 matches:
                   - path:

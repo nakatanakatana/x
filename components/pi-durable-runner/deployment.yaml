@@ -63,7 +63,7 @@ spec:
             - name: AGENTGATEWAY_URL
               value: "http://agentgateway.proxy.svc.cluster.local:3000"
             - name: SANDBOX_CONTROL_URL
-              value: "http://sandbox-control.agent-sandbox-system.svc.cluster.local:8080"
+              value: "http://sandbox-control-internal.agent-sandbox-system.svc.cluster.local:8081"
             - name: RUNNER_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
